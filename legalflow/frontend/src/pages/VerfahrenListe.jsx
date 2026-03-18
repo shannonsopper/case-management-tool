@@ -11,6 +11,7 @@ import {
   Loader2,
   AlertCircle,
   ExternalLink,
+  Plus,
 } from 'lucide-react';
 import clsx from 'clsx';
 
@@ -19,7 +20,7 @@ import AnwaltAvatar from '../components/AnwaltAvatar';
 import FristPill from '../components/FristPill';
 import KPICard from '../components/KPICard';
 import InstanzTimeline from '../components/InstanzTimeline';
-import { useApi, apiGet } from '../hooks/useApi';
+import { useApi, apiGet, apiPost } from '../hooks/useApi';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -187,6 +188,199 @@ function DetailPanel({ verfahren, onClose }) {
 }
 
 // ---------------------------------------------------------------------------
+// New Verfahren Modal
+// ---------------------------------------------------------------------------
+
+function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
+  const { data: mandanten } = useApi('/api/mandanten');
+  const { data: gegnerList } = useApi('/api/gegner');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(null);
+  const [form, setForm] = useState({
+    az_intern: '',
+    mandant_id: '',
+    gegner_id: '',
+    anwalt_id: '',
+    streitwert: '',
+    forderungsart: '',
+    beschreibung: '',
+    status: 'laufend',
+    prioritaet: 'normal',
+    ist_pkh: false,
+  });
+
+  const updateField = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.az_intern.trim()) return setError('Aktenzeichen ist erforderlich');
+    setSaving(true);
+    setError(null);
+    try {
+      await apiPost('/api/verfahren', {
+        ...form,
+        mandant_id: form.mandant_id || null,
+        gegner_id: form.gegner_id || null,
+        anwalt_id: form.anwalt_id || null,
+        streitwert: parseFloat(form.streitwert) || 0,
+        ist_pkh: form.ist_pkh ? 1 : 0,
+      });
+      setForm({ az_intern: '', mandant_id: '', gegner_id: '', anwalt_id: '', streitwert: '', forderungsart: '', beschreibung: '', status: 'laufend', prioritaet: 'normal', ist_pkh: false });
+      onCreated();
+      onClose();
+    } catch (err) {
+      setError(err.message.includes('409') ? 'Aktenzeichen existiert bereits' : 'Fehler beim Speichern');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <>
+      <div className="fixed inset-0 bg-black/40 z-50" onClick={onClose} />
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <h2 className="text-lg font-bold text-gray-900">Neues Verfahren anlegen</h2>
+            <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <form onSubmit={handleSubmit} className="p-6 space-y-4">
+            {error && (
+              <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200">
+                {error}
+              </div>
+            )}
+
+            {/* Az. intern */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Aktenzeichen *</label>
+              <input type="text" required value={form.az_intern} onChange={e => updateField('az_intern', e.target.value)}
+                placeholder="z.B. 2026-00123"
+                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]" />
+            </div>
+
+            {/* Mandant + Gegner */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Mandant</label>
+                <select value={form.mandant_id} onChange={e => updateField('mandant_id', e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
+                  <option value="">– Auswählen –</option>
+                  {(mandanten || []).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Gegner</label>
+                <select value={form.gegner_id} onChange={e => updateField('gegner_id', e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
+                  <option value="">– Auswählen –</option>
+                  {(gegnerList || []).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
+                </select>
+              </div>
+            </div>
+
+            {/* Anwalt + Streitwert */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Anwalt</label>
+                <select value={form.anwalt_id} onChange={e => updateField('anwalt_id', e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
+                  <option value="">– Auswählen –</option>
+                  {(anwaelte || []).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Streitwert (€)</label>
+                <input type="number" step="0.01" min="0" value={form.streitwert} onChange={e => updateField('streitwert', e.target.value)}
+                  placeholder="0,00"
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]" />
+              </div>
+            </div>
+
+            {/* Forderungsart */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Forderungsart</label>
+              <select value={form.forderungsart} onChange={e => updateField('forderungsart', e.target.value)}
+                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
+                <option value="">– Auswählen –</option>
+                <option value="Kaufpreisforderung">Kaufpreisforderung</option>
+                <option value="Schadensersatz">Schadensersatz</option>
+                <option value="Mietforderung">Mietforderung</option>
+                <option value="Werkvertrag">Werkvertrag</option>
+                <option value="Versicherungsleistung">Versicherungsleistung</option>
+                <option value="Darlehen">Darlehen</option>
+                <option value="Arbeitsrecht">Arbeitsrecht</option>
+                <option value="Sonstige">Sonstige</option>
+              </select>
+            </div>
+
+            {/* Status + Priorität */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select value={form.status} onChange={e => updateField('status', e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
+                  <option value="laufend">Laufend</option>
+                  <option value="ruhend">Ruhend</option>
+                  <option value="ausgesetzt">Ausgesetzt</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Priorität</label>
+                <select value={form.prioritaet} onChange={e => updateField('prioritaet', e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
+                  <option value="niedrig">Niedrig</option>
+                  <option value="normal">Normal</option>
+                  <option value="hoch">Hoch</option>
+                  <option value="kritisch">Kritisch</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Beschreibung */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Beschreibung</label>
+              <textarea rows={3} value={form.beschreibung} onChange={e => updateField('beschreibung', e.target.value)}
+                placeholder="Kurze Beschreibung des Verfahrens..."
+                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] resize-none" />
+            </div>
+
+            {/* PKH Toggle */}
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => updateField('ist_pkh', !form.ist_pkh)}
+                className={clsx('relative inline-flex h-6 w-11 items-center rounded-full transition-colors',
+                  form.ist_pkh ? 'bg-[#185FA5]' : 'bg-gray-300')}>
+                <span className={clsx('inline-block h-4 w-4 rounded-full bg-white transition-transform',
+                  form.ist_pkh ? 'translate-x-6' : 'translate-x-1')} />
+              </button>
+              <span className="text-sm text-gray-700">Prozesskostenhilfe (PKH)</span>
+            </div>
+
+            {/* Actions */}
+            <div className="flex justify-end gap-3 pt-2">
+              <button type="button" onClick={onClose}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                Abbrechen
+              </button>
+              <button type="submit" disabled={saving}
+                className="px-4 py-2 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 flex items-center gap-2">
+                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                Verfahren anlegen
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Main Component
 // ---------------------------------------------------------------------------
 
@@ -200,6 +394,9 @@ export default function VerfahrenListe() {
 
   // Slide-in panel
   const [selected, setSelected] = useState(null);
+
+  // New Verfahren modal
+  const [showNewModal, setShowNewModal] = useState(false);
 
   // Build API URL from filters
   const buildVerfahrenUrl = useCallback(() => {
@@ -350,6 +547,15 @@ export default function VerfahrenListe() {
               </option>
             ))}
           </select>
+
+          {/* New Verfahren Button */}
+          <button
+            onClick={() => setShowNewModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors whitespace-nowrap"
+          >
+            <Plus className="w-4 h-4" />
+            Neues Verfahren
+          </button>
         </div>
       </div>
 
@@ -493,6 +699,13 @@ export default function VerfahrenListe() {
       <DetailPanel
         verfahren={selected}
         onClose={() => setSelected(null)}
+      />
+
+      <NeuesVerfahrenModal
+        open={showNewModal}
+        onClose={() => setShowNewModal(false)}
+        onCreated={() => { refetchVerfahren(); }}
+        anwaelte={anwaelte || []}
       />
     </div>
   );

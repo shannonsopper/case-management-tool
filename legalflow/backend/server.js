@@ -27,6 +27,8 @@ app.use('/api/dokumente', require('./routes/dokumente'));
 app.use('/api/rvg', require('./routes/rvg'));
 app.use('/api/reports', require('./routes/reports'));
 app.use('/api/anwaelte', require('./routes/anwaelte'));
+app.use('/api/mandanten', require('./routes/mandanten'));
+app.use('/api/gegner', require('./routes/gegner'));
 app.use('/api/email', require('./routes/email'));
 
 const PORT = process.env.PORT || 3001;
