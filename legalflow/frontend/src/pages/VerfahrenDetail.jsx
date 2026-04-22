@@ -23,6 +23,8 @@ import {
 import clsx from 'clsx';
 import { format } from 'date-fns';
 import { de } from 'date-fns/locale/de';
+import { enGB } from 'date-fns/locale/en-GB';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import AnwaltAvatar from '../components/AnwaltAvatar';
@@ -34,29 +36,43 @@ import { useApi, apiGet, apiPost, apiPut } from '../hooks/useApi';
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value || 0);
+function useLocale() {
+  const { i18n } = useTranslation();
+  return i18n.language?.startsWith('en') ? enGB : de;
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return '---';
-  try {
-    return format(new Date(dateStr), 'dd.MM.yyyy', { locale: de });
-  } catch {
-    return dateStr;
-  }
+function useCurrencyLocale() {
+  const { i18n } = useTranslation();
+  return i18n.language?.startsWith('en') ? 'en-GB' : 'de-DE';
 }
 
-function formatDateTime(dateStr) {
-  if (!dateStr) return '---';
-  try {
-    return format(new Date(dateStr), 'dd.MM.yyyy HH:mm', { locale: de });
-  } catch {
-    return dateStr;
-  }
+function useFormatCurrency() {
+  const locale = useCurrencyLocale();
+  return (value) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(value || 0);
+}
+
+function useFormatDate() {
+  const locale = useLocale();
+  return (dateStr) => {
+    if (!dateStr) return '---';
+    try {
+      return format(new Date(dateStr), 'dd.MM.yyyy', { locale });
+    } catch {
+      return dateStr;
+    }
+  };
+}
+
+function useFormatDateTime() {
+  const locale = useLocale();
+  return (dateStr) => {
+    if (!dateStr) return '---';
+    try {
+      return format(new Date(dateStr), 'dd.MM.yyyy HH:mm', { locale });
+    } catch {
+      return dateStr;
+    }
+  };
 }
 
 function Spinner({ className }) {
@@ -64,13 +80,14 @@ function Spinner({ className }) {
 }
 
 function ErrorMessage({ message, onRetry }) {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-center py-12 text-red-600">
       <AlertCircle className="w-5 h-5 mr-2 flex-shrink-0" />
       <span className="text-sm">{message}</span>
       {onRetry && (
         <button onClick={onRetry} className="ml-3 text-sm underline hover:no-underline">
-          Erneut versuchen
+          {t('common.retry')}
         </button>
       )}
     </div>
@@ -91,12 +108,12 @@ function EmptyState({ icon: Icon, text }) {
 // ---------------------------------------------------------------------------
 
 const TABS = [
-  { key: 'fristen', label: 'Fristen', icon: CalendarDays },
-  { key: 'termine', label: 'Termine', icon: Gavel },
-  { key: 'aufgaben', label: 'Aufgaben', icon: ListTodo },
-  { key: 'dokumente', label: 'Dokumente', icon: FolderOpen },
-  { key: 'rvg', label: 'RVG', icon: Calculator },
-  { key: 'email', label: 'E-Mail', icon: Mail },
+  { key: 'fristen', labelKey: 'tabs.fristen', icon: CalendarDays },
+  { key: 'termine', labelKey: 'tabs.termine', icon: Gavel },
+  { key: 'aufgaben', labelKey: 'tabs.aufgaben', icon: ListTodo },
+  { key: 'dokumente', labelKey: 'tabs.dokumente', icon: FolderOpen },
+  { key: 'rvg', labelKey: 'tabs.rvg', icon: Calculator },
+  { key: 'email', labelKey: 'tabs.email', icon: Mail },
 ];
 
 // ---------------------------------------------------------------------------
@@ -104,6 +121,7 @@ const TABS = [
 // ---------------------------------------------------------------------------
 
 function FristenTab({ verfahrenId }) {
+  const { t } = useTranslation();
   const { data, loading, error, refetch } = useApi(`/api/fristen?verfahren_id=${verfahrenId}`);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ titel: '', typ: 'frist', faellig_am: '' });
@@ -141,13 +159,13 @@ function FristenTab({ verfahrenId }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-sm font-medium text-gray-500">{fristen.length} Fristen</h3>
+        <h3 className="text-sm font-medium text-gray-500">{t('fristen.count', { count: fristen.length })}</h3>
         <button
           onClick={() => setShowForm(!showForm)}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] transition-colors"
         >
           <Plus className="w-4 h-4" />
-          Neue Frist
+          {t('fristen.newFrist')}
         </button>
       </div>
 
@@ -156,7 +174,7 @@ function FristenTab({ verfahrenId }) {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
-              placeholder="Titel"
+              placeholder={t('fristen.fields.titel')}
               required
               value={formData.titel}
               onChange={(e) => setFormData((f) => ({ ...f, titel: e.target.value }))}
@@ -167,10 +185,10 @@ function FristenTab({ verfahrenId }) {
               onChange={(e) => setFormData((f) => ({ ...f, typ: e.target.value }))}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
             >
-              <option value="frist">Frist</option>
-              <option value="vorfrist">Vorfrist</option>
-              <option value="wiedervorlage">Wiedervorlage</option>
-              <option value="notfrist">Notfrist</option>
+              <option value="frist">{t('fristen.typen.frist')}</option>
+              <option value="vorfrist">{t('fristen.typen.vorfrist')}</option>
+              <option value="wiedervorlage">{t('fristen.typen.wiedervorlage')}</option>
+              <option value="notfrist">{t('fristen.typen.notfrist')}</option>
             </select>
             <input
               type="date"
@@ -187,30 +205,30 @@ function FristenTab({ verfahrenId }) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 transition-colors"
             >
               {saving ? <Spinner className="w-4 h-4 text-white" /> : <Save className="w-4 h-4" />}
-              Speichern
+              {t('common.save')}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
               className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 transition-colors"
             >
-              Abbrechen
+              {t('common.cancel')}
             </button>
           </div>
         </form>
       )}
 
       {fristen.length === 0 ? (
-        <EmptyState icon={CalendarDays} text="Keine Fristen vorhanden" />
+        <EmptyState icon={CalendarDays} text={t('fristen.emptyState')} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Titel</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Typ</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Faellig am</th>
-                <th className="text-center px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Status</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('fristen.fields.titel')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('fristen.fields.typ')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('fristen.fields.faelligAm')}</th>
+                <th className="text-center px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -251,6 +269,8 @@ function FristenTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 function TermineTab({ verfahrenId }) {
+  const { t } = useTranslation();
+  const formatDateTime = useFormatDateTime();
   const { data, loading, error, refetch } = useApi(`/api/termine?verfahren_id=${verfahrenId}`);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({ titel: '', typ: 'verhandlung', datum: '', uhrzeit: '', ort: '' });
@@ -287,13 +307,13 @@ function TermineTab({ verfahrenId }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-sm font-medium text-gray-500">{termine.length} Termine</h3>
+        <h3 className="text-sm font-medium text-gray-500">{t('termine.count', { count: termine.length })}</h3>
         <button
           onClick={() => setShowForm(!showForm)}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] transition-colors"
         >
           <Plus className="w-4 h-4" />
-          Neuer Termin
+          {t('termine.newTermin')}
         </button>
       </div>
 
@@ -302,7 +322,7 @@ function TermineTab({ verfahrenId }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
-              placeholder="Titel"
+              placeholder={t('termine.fields.titel')}
               required
               value={formData.titel}
               onChange={(e) => setFormData((f) => ({ ...f, titel: e.target.value }))}
@@ -313,11 +333,11 @@ function TermineTab({ verfahrenId }) {
               onChange={(e) => setFormData((f) => ({ ...f, typ: e.target.value }))}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
             >
-              <option value="verhandlung">Verhandlung</option>
-              <option value="guetetermin">Guetetermin</option>
-              <option value="verkuendung">Verkuendung</option>
-              <option value="besprechung">Besprechung</option>
-              <option value="ortstermin">Ortstermin</option>
+              <option value="verhandlung">{t('termine.typen.verhandlung')}</option>
+              <option value="guetetermin">{t('termine.typen.guetetermin')}</option>
+              <option value="verkuendung">{t('termine.typen.verkuendung')}</option>
+              <option value="besprechung">{t('termine.typen.besprechung')}</option>
+              <option value="ortstermin">{t('termine.typen.ortstermin')}</option>
             </select>
             <input
               type="date"
@@ -334,7 +354,7 @@ function TermineTab({ verfahrenId }) {
             />
             <input
               type="text"
-              placeholder="Ort"
+              placeholder={t('termine.fields.ort')}
               value={formData.ort}
               onChange={(e) => setFormData((f) => ({ ...f, ort: e.target.value }))}
               className="sm:col-span-2 px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
@@ -347,30 +367,30 @@ function TermineTab({ verfahrenId }) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 transition-colors"
             >
               {saving ? <Spinner className="w-4 h-4 text-white" /> : <Save className="w-4 h-4" />}
-              Speichern
+              {t('common.save')}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
               className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 transition-colors"
             >
-              Abbrechen
+              {t('common.cancel')}
             </button>
           </div>
         </form>
       )}
 
       {termine.length === 0 ? (
-        <EmptyState icon={Gavel} text="Keine Termine vorhanden" />
+        <EmptyState icon={Gavel} text={t('termine.emptyState')} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Titel</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Typ</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Datum / Uhrzeit</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Ort</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('termine.fields.titel')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('termine.fields.typ')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('termine.fields.datumUhrzeit')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('termine.fields.ort')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -397,6 +417,8 @@ function TermineTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 function AufgabenTab({ verfahrenId }) {
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { data, loading, error, refetch } = useApi(`/api/aufgaben?verfahren_id=${verfahrenId}`);
   const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
@@ -430,13 +452,13 @@ function AufgabenTab({ verfahrenId }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-sm font-medium text-gray-500">{aufgaben.length} Aufgaben</h3>
+        <h3 className="text-sm font-medium text-gray-500">{aufgaben.length} {t('aufgaben.title')}</h3>
         <button
           onClick={() => setShowForm(!showForm)}
           className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] transition-colors"
         >
           <Plus className="w-4 h-4" />
-          Neue Aufgabe
+          {t('aufgaben.newAufgabe')}
         </button>
       </div>
 
@@ -445,7 +467,7 @@ function AufgabenTab({ verfahrenId }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
-              placeholder="Titel"
+              placeholder={t('aufgaben.fields.titel')}
               required
               value={formData.titel}
               onChange={(e) => setFormData((f) => ({ ...f, titel: e.target.value }))}
@@ -456,20 +478,20 @@ function AufgabenTab({ verfahrenId }) {
               onChange={(e) => setFormData((f) => ({ ...f, typ: e.target.value }))}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
             >
-              <option value="aufgabe">Aufgabe</option>
-              <option value="schriftsatz">Schriftsatz</option>
-              <option value="recherche">Recherche</option>
-              <option value="telefonat">Telefonat</option>
+              <option value="aufgabe">{t('aufgaben.typen.aufgabe')}</option>
+              <option value="schriftsatz">{t('aufgaben.typen.schriftsatz')}</option>
+              <option value="recherche">{t('aufgaben.typen.recherche')}</option>
+              <option value="telefonat">{t('aufgaben.typen.telefonat')}</option>
             </select>
             <select
               value={formData.prioritaet}
               onChange={(e) => setFormData((f) => ({ ...f, prioritaet: e.target.value }))}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
             >
-              <option value="niedrig">Niedrig</option>
-              <option value="normal">Normal</option>
-              <option value="hoch">Hoch</option>
-              <option value="kritisch">Kritisch</option>
+              <option value="niedrig">{t('priority.niedrig')}</option>
+              <option value="normal">{t('priority.normal')}</option>
+              <option value="hoch">{t('priority.hoch')}</option>
+              <option value="kritisch">{t('priority.kritisch')}</option>
             </select>
             <input
               type="date"
@@ -485,32 +507,32 @@ function AufgabenTab({ verfahrenId }) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 transition-colors"
             >
               {saving ? <Spinner className="w-4 h-4 text-white" /> : <Save className="w-4 h-4" />}
-              Speichern
+              {t('common.save')}
             </button>
             <button
               type="button"
               onClick={() => setShowForm(false)}
               className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-800 transition-colors"
             >
-              Abbrechen
+              {t('common.cancel')}
             </button>
           </div>
         </form>
       )}
 
       {aufgaben.length === 0 ? (
-        <EmptyState icon={ListTodo} text="Keine Aufgaben vorhanden" />
+        <EmptyState icon={ListTodo} text={t('aufgaben.emptyState')} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Titel</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Typ</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Status</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Prioritaet</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Faellig am</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Anwalt</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('aufgaben.fields.titel')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('aufgaben.fields.typ')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.status')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('priority.label')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('aufgaben.fields.faelligAm')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('aufgaben.fields.anwalt')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -552,6 +574,8 @@ function AufgabenTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 function DokumenteTab({ verfahrenId }) {
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const { data, loading, error, refetch } = useApi(`/api/dokumente?verfahren_id=${verfahrenId}`);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
@@ -595,7 +619,7 @@ function DokumenteTab({ verfahrenId }) {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h3 className="text-sm font-medium text-gray-500">{dokumente.length} Dokumente</h3>
+        <h3 className="text-sm font-medium text-gray-500">{t('dokumente.count', { count: dokumente.length })}</h3>
         <div>
           <input
             ref={fileInputRef}
@@ -610,22 +634,22 @@ function DokumenteTab({ verfahrenId }) {
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 transition-colors"
           >
             {uploading ? <Spinner className="w-4 h-4 text-white" /> : <Upload className="w-4 h-4" />}
-            Hochladen
+            {t('common.upload')}
           </button>
         </div>
       </div>
 
       {dokumente.length === 0 ? (
-        <EmptyState icon={FolderOpen} text="Keine Dokumente vorhanden" />
+        <EmptyState icon={FolderOpen} text={t('dokumente.noDocs')} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Name</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Typ</th>
-                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Groesse</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Hochgeladen</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.name')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.type')}</th>
+                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.size')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('dokumente.table.hochgeladen')}</th>
                 <th className="w-10" />
               </tr>
             </thead>
@@ -645,7 +669,7 @@ function DokumenteTab({ verfahrenId }) {
                     <a
                       href={d.download_url || `/api/dokumente/${d.id}/download`}
                       className="p-1 rounded hover:bg-gray-100 text-gray-400 hover:text-[#185FA5] transition-colors inline-flex"
-                      title="Herunterladen"
+                      title={t('common.download')}
                     >
                       <Download className="w-4 h-4" />
                     </a>
@@ -665,6 +689,8 @@ function DokumenteTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 function RVGTab({ verfahrenId }) {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const { data, loading, error, refetch } = useApi(`/api/rvg/positionen/${verfahrenId}`);
 
   const positionen = Array.isArray(data?.positionen || data) ? (data?.positionen || data) : [];
@@ -686,23 +712,23 @@ function RVGTab({ verfahrenId }) {
           to="/rvg"
           className="text-sm text-[#185FA5] hover:underline font-medium"
         >
-          RVG-Abrechnung oeffnen
+          {t('rvg.openRvg')}
         </Link>
       </div>
 
       {positionen.length === 0 ? (
-        <EmptyState icon={Calculator} text="Keine RVG-Positionen vorhanden" />
+        <EmptyState icon={Calculator} text={t('rvg.emptyRvgPositionen')} />
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">VV-Nr.</th>
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Bezeichnung</th>
-                  <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Satz</th>
-                  <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Gebuehrenwert</th>
-                  <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Netto</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.vvNr')}</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.bezeichnung')}</th>
+                  <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.satz')}</th>
+                  <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.gebuehrenwert')}</th>
+                  <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.netto')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -723,15 +749,15 @@ function RVGTab({ verfahrenId }) {
           <div className="bg-gray-50 rounded-lg border border-gray-200 p-4 max-w-xs ml-auto">
             <div className="space-y-2 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">Netto</span>
+                <span className="text-gray-600">{t('rvg.sums.netto')}</span>
                 <span className="font-medium text-gray-900">{formatCurrency(netto)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-600">USt. (19%)</span>
+                <span className="text-gray-600">{t('rvg.sums.ust')}</span>
                 <span className="font-medium text-gray-900">{formatCurrency(ust)}</span>
               </div>
               <div className="border-t border-gray-300 pt-2 flex justify-between">
-                <span className="font-semibold text-gray-900">Brutto</span>
+                <span className="font-semibold text-gray-900">{t('rvg.sums.brutto')}</span>
                 <span className="font-bold text-gray-900">{formatCurrency(brutto)}</span>
               </div>
             </div>
@@ -747,6 +773,8 @@ function RVGTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 function EmailTab({ verfahrenId }) {
+  const { t } = useTranslation();
+  const formatDateTime = useFormatDateTime();
   const { data, loading, error, refetch } = useApi(`/api/email/log?verfahren_id=${verfahrenId}`);
 
   const emails = Array.isArray(data) ? data : [];
@@ -756,19 +784,19 @@ function EmailTab({ verfahrenId }) {
 
   return (
     <div className="space-y-4">
-      <h3 className="text-sm font-medium text-gray-500">{emails.length} E-Mails</h3>
+      <h3 className="text-sm font-medium text-gray-500">{t('email.detailCount', { count: emails.length })}</h3>
 
       {emails.length === 0 ? (
-        <EmptyState icon={Mail} text="Keine E-Mails vorhanden" />
+        <EmptyState icon={Mail} text={t('email.emptyState')} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Datum</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Empfaenger</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Betreff</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Status</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.datum')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.empfaenger')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.betreff')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -795,6 +823,8 @@ function EmailTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 export default function VerfahrenDetail() {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const { id } = useParams();
   const { data: verfahren, loading, error, refetch } = useApi(`/api/verfahren/${id}`);
 
@@ -846,9 +876,9 @@ export default function VerfahrenDetail() {
       <div className="space-y-4">
         <Link to="/verfahren" className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors">
           <ArrowLeft className="w-4 h-4" />
-          Zurueck zur Liste
+          {t('common.backToList')}
         </Link>
-        <ErrorMessage message={error || 'Verfahren nicht gefunden'} onRetry={refetch} />
+        <ErrorMessage message={error || t('verfahren.notFound')} onRetry={refetch} />
       </div>
     );
   }
@@ -870,7 +900,7 @@ export default function VerfahrenDetail() {
           className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700 transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
-          Zurueck zur Liste
+          {t('common.backToList')}
         </Link>
 
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -879,9 +909,9 @@ export default function VerfahrenDetail() {
               <h1 className="text-2xl font-bold text-gray-900 font-mono">
                 {v.az_intern}
               </h1>
-              <Badge variant={v.status?.toLowerCase()}>{v.status}</Badge>
+              <Badge variant={v.status?.toLowerCase()} />
               {v.prioritaet && (
-                <Badge variant={v.prioritaet?.toLowerCase()}>{v.prioritaet}</Badge>
+                <Badge variant={v.prioritaet?.toLowerCase()} />
               )}
             </div>
             {editing ? (
@@ -890,7 +920,7 @@ export default function VerfahrenDetail() {
                 value={editData.beschreibung}
                 onChange={(e) => setEditData((d) => ({ ...d, beschreibung: e.target.value }))}
                 className="mt-2 w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
-                placeholder="Beschreibung"
+                placeholder={t('common.description')}
               />
             ) : (
               v.beschreibung && (
@@ -908,14 +938,14 @@ export default function VerfahrenDetail() {
                   className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 transition-colors"
                 >
                   {saving ? <Spinner className="w-4 h-4 text-white" /> : <Save className="w-4 h-4" />}
-                  Speichern
+                  {t('common.save')}
                 </button>
                 <button
                   onClick={() => setEditing(false)}
                   className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   <X className="w-4 h-4" />
-                  Abbrechen
+                  {t('common.cancel')}
                 </button>
               </>
             ) : (
@@ -924,7 +954,7 @@ export default function VerfahrenDetail() {
                 className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 <Edit3 className="w-4 h-4" />
-                Bearbeiten
+                {t('common.edit')}
               </button>
             )}
           </div>
@@ -938,7 +968,7 @@ export default function VerfahrenDetail() {
         {/* Mandant Card */}
         <div className="bg-white rounded-xl border border-gray-200 p-5">
           <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-3">
-            Mandant
+            {t('verfahren.table.mandant')}
           </h3>
           <p className="font-semibold text-gray-900">{v.mandant_name || '---'}</p>
           {v.mandant_strasse && (
@@ -960,7 +990,7 @@ export default function VerfahrenDetail() {
         {/* Gegner Card */}
         <div className="bg-white rounded-xl border border-gray-200 p-5">
           <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-3">
-            Gegner
+            {t('verfahren.table.gegner')}
           </h3>
           <p className="font-semibold text-gray-900">{v.gegner_name || '---'}</p>
           {v.gegner_strasse && (
@@ -973,7 +1003,7 @@ export default function VerfahrenDetail() {
           )}
           {v.anwalt_gegner && (
             <p className="text-sm text-gray-600 mt-2">
-              <span className="text-gray-400">RA Gegner:</span> {v.anwalt_gegner}
+              <span className="text-gray-400">{t('verfahren.fields.raGegner')}</span> {v.anwalt_gegner}
             </p>
           )}
         </div>
@@ -981,11 +1011,11 @@ export default function VerfahrenDetail() {
         {/* Verfahren Card */}
         <div className="bg-white rounded-xl border border-gray-200 p-5">
           <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-3">
-            Verfahren
+            {t('verfahren.titleSingular')}
           </h3>
           <div className="space-y-2">
             <div>
-              <span className="text-sm text-gray-400">Streitwert</span>
+              <span className="text-sm text-gray-400">{t('verfahren.table.streitwert')}</span>
               {editing ? (
                 <input
                   type="number"
@@ -999,7 +1029,7 @@ export default function VerfahrenDetail() {
               )}
             </div>
             <div>
-              <span className="text-sm text-gray-400">Forderungsart</span>
+              <span className="text-sm text-gray-400">{t('verfahren.fields.forderungsart')}</span>
               {editing ? (
                 <input
                   type="text"
@@ -1037,7 +1067,7 @@ export default function VerfahrenDetail() {
       <div className="bg-white rounded-xl border border-gray-200 p-5">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wide">
-            Instanzen
+            {t('instanz.label')}
           </h3>
           <button
             onClick={async () => {
@@ -1051,7 +1081,7 @@ export default function VerfahrenDetail() {
             className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium text-[#185FA5] border border-[#185FA5]/30 rounded-lg hover:bg-[#E6F1FB] transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Neue Instanz
+            {t('instanz.newInstanz')}
           </button>
         </div>
         <InstanzTimeline instanzen={v.instanzen || []} />
@@ -1079,7 +1109,7 @@ export default function VerfahrenDetail() {
                   )}
                 >
                   <TabIcon className="w-4 h-4" />
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </button>
               );
             })}

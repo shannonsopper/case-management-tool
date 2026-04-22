@@ -11,6 +11,7 @@ import {
   ListTodo,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import AnwaltAvatar from '../components/AnwaltAvatar';
@@ -22,28 +23,28 @@ import { useApi, apiPost, apiPut } from '../hooks/useApi';
 // ---------------------------------------------------------------------------
 
 const COLUMNS = [
-  { id: 'offen', title: 'Offen', color: 'bg-gray-50', headerColor: 'bg-gray-200' },
-  { id: 'in_bearbeitung', title: 'In Bearbeitung', color: 'bg-blue-50', headerColor: 'bg-blue-200' },
-  { id: 'warten_gericht', title: 'Warten auf Gericht', color: 'bg-orange-50', headerColor: 'bg-orange-200' },
-  { id: 'zur_pruefung', title: 'Zur Prüfung', color: 'bg-yellow-50', headerColor: 'bg-yellow-200' },
-  { id: 'erledigt', title: 'Erledigt', color: 'bg-green-50', headerColor: 'bg-green-200' },
+  { id: 'offen', titleKey: 'aufgaben.columns.offen', color: 'bg-gray-50', headerColor: 'bg-gray-200' },
+  { id: 'in_bearbeitung', titleKey: 'aufgaben.columns.in_bearbeitung', color: 'bg-blue-50', headerColor: 'bg-blue-200' },
+  { id: 'warten_gericht', titleKey: 'aufgaben.columns.warten_gericht', color: 'bg-orange-50', headerColor: 'bg-orange-200' },
+  { id: 'zur_pruefung', titleKey: 'aufgaben.columns.zur_pruefung', color: 'bg-yellow-50', headerColor: 'bg-yellow-200' },
+  { id: 'erledigt', titleKey: 'aufgaben.columns.erledigt', color: 'bg-green-50', headerColor: 'bg-green-200' },
 ];
 
 const TYPEN = [
-  { value: 'schriftsatz', label: 'Schriftsatz' },
-  { value: 'frist', label: 'Frist' },
-  { value: 'gericht', label: 'Gericht' },
-  { value: 'rvg', label: 'RVG' },
-  { value: 'pruefung', label: 'Pruefung' },
-  { value: 'mandant', label: 'Mandant' },
-  { value: 'allgemein', label: 'Allgemein' },
+  { value: 'schriftsatz', labelKey: 'aufgaben.typen.schriftsatz' },
+  { value: 'frist', labelKey: 'aufgaben.typen.frist' },
+  { value: 'gericht', labelKey: 'aufgaben.typen.gericht' },
+  { value: 'rvg', labelKey: 'aufgaben.typen.rvg' },
+  { value: 'pruefung', labelKey: 'aufgaben.typen.pruefung' },
+  { value: 'mandant', labelKey: 'aufgaben.typen.mandant' },
+  { value: 'allgemein', labelKey: 'aufgaben.typen.allgemein' },
 ];
 
 const PRIORITAETEN = [
-  { value: 'niedrig', label: 'Niedrig' },
-  { value: 'normal', label: 'Normal' },
-  { value: 'hoch', label: 'Hoch' },
-  { value: 'kritisch', label: 'Kritisch' },
+  { value: 'niedrig', labelKey: 'priority.niedrig' },
+  { value: 'normal', labelKey: 'priority.normal' },
+  { value: 'hoch', labelKey: 'priority.hoch' },
+  { value: 'kritisch', labelKey: 'priority.kritisch' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -51,6 +52,7 @@ const PRIORITAETEN = [
 // ---------------------------------------------------------------------------
 
 function TaskCard({ task }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-2">
       {/* Title */}
@@ -65,7 +67,7 @@ function TaskCard({ task }) {
           className="text-xs text-gray-500 hover:text-[#185FA5] font-mono transition-colors"
           onClick={(e) => e.stopPropagation()}
         >
-          Az. {task.verfahren_az_intern}
+          {t('verfahren.table.az')} {task.verfahren_az_intern}
         </Link>
       )}
 
@@ -102,6 +104,7 @@ function TaskCard({ task }) {
 // ---------------------------------------------------------------------------
 
 function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
+  const { t } = useTranslation();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [form, setForm] = useState({
@@ -170,7 +173,7 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
         >
           {/* Modal Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-bold text-gray-900">Neue Aufgabe</h2>
+            <h2 className="text-lg font-bold text-gray-900">{t('aufgaben.newAufgabe')}</h2>
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
@@ -191,14 +194,14 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
             {/* Titel */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Titel <span className="text-red-500">*</span>
+                {t('aufgaben.fields.titel')} <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
                 required
                 value={form.titel}
                 onChange={(e) => updateField('titel', e.target.value)}
-                placeholder="Aufgabe beschreiben..."
+                placeholder={t('aufgaben.fields.titelPlaceholder')}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
               />
             </div>
@@ -206,12 +209,12 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
             {/* Beschreibung */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Beschreibung
+                {t('aufgaben.fields.beschreibung')}
               </label>
               <textarea
                 value={form.beschreibung}
                 onChange={(e) => updateField('beschreibung', e.target.value)}
-                placeholder="Weitere Details..."
+                placeholder={t('aufgaben.fields.beschreibungPlaceholder')}
                 rows={3}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors resize-none"
               />
@@ -221,23 +224,23 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Typ
+                  {t('aufgaben.fields.typ')}
                 </label>
                 <select
                   value={form.typ}
                   onChange={(e) => updateField('typ', e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
                 >
-                  {TYPEN.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
+                  {TYPEN.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {t(item.labelKey)}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Prioritaet
+                  {t('priority.label')}
                 </label>
                 <select
                   value={form.prioritaet}
@@ -246,7 +249,7 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
                 >
                   {PRIORITAETEN.map((p) => (
                     <option key={p.value} value={p.value}>
-                      {p.label}
+                      {t(p.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -256,14 +259,14 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
             {/* Anwalt */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Anwalt
+                {t('aufgaben.fields.anwalt')}
               </label>
               <select
                 value={form.anwalt_id}
                 onChange={(e) => updateField('anwalt_id', e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
               >
-                <option value="">-- Kein Anwalt --</option>
+                <option value="">{t('aufgaben.fields.noAnwalt')}</option>
                 {(anwaelte || []).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
@@ -275,13 +278,13 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
             {/* Verfahren ID */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Verfahren ID
+                {t('aufgaben.fields.verfahrenId')}
               </label>
               <input
                 type="number"
                 value={form.verfahren_id}
                 onChange={(e) => updateField('verfahren_id', e.target.value)}
-                placeholder="Optional: Verfahren-ID eingeben"
+                placeholder={t('aufgaben.fields.verfahrenIdPlaceholder')}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
               />
             </div>
@@ -289,7 +292,7 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
             {/* Faellig am */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Faellig am
+                {t('aufgaben.fields.faelligAm')}
               </label>
               <input
                 type="date"
@@ -306,7 +309,7 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
                 onClick={onClose}
                 className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
               >
-                Abbrechen
+                {t('common.cancel')}
               </button>
               <button
                 type="submit"
@@ -319,7 +322,7 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
                 )}
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                Aufgabe erstellen
+                {t('aufgaben.createAufgabe')}
               </button>
             </div>
           </form>
@@ -334,6 +337,7 @@ function NewTaskModal({ open, onClose, anwaelte, onCreated }) {
 // ---------------------------------------------------------------------------
 
 export default function Aufgaben() {
+  const { t } = useTranslation();
   const [tasks, setTasks] = useState({});
   const [anwaltFilter, setAnwaltFilter] = useState('');
   const [typFilter, setTypFilter] = useState('');
@@ -432,7 +436,7 @@ export default function Aufgaben() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <ListTodo className="w-5 h-5 text-[#185FA5]" />
-            <h1 className="text-lg font-bold text-gray-900">Aufgaben</h1>
+            <h1 className="text-lg font-bold text-gray-900">{t('aufgaben.title')}</h1>
             <span className="bg-gray-100 text-gray-600 text-xs font-medium px-2 py-0.5 rounded-full">
               {totalTasks}
             </span>
@@ -443,7 +447,7 @@ export default function Aufgaben() {
             className="flex items-center gap-2 px-4 py-2 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors"
           >
             <Plus className="w-4 h-4" />
-            Neue Aufgabe
+            {t('aufgaben.newAufgabe')}
           </button>
         </div>
 
@@ -456,7 +460,7 @@ export default function Aufgaben() {
             onChange={(e) => setAnwaltFilter(e.target.value)}
             className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[160px]"
           >
-            <option value="">Alle Anwaelte</option>
+            <option value="">{t('aufgaben.allAnwaelte')}</option>
             {(anwaelte || []).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -469,10 +473,10 @@ export default function Aufgaben() {
             onChange={(e) => setTypFilter(e.target.value)}
             className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[140px]"
           >
-            <option value="">Alle Typen</option>
-            {TYPEN.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
+            <option value="">{t('aufgaben.allTypes')}</option>
+            {TYPEN.map((item) => (
+              <option key={item.value} value={item.value}>
+                {t(item.labelKey)}
               </option>
             ))}
           </select>
@@ -486,7 +490,7 @@ export default function Aufgaben() {
               className="flex items-center gap-1 px-2 py-1.5 text-xs text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <X className="w-3 h-3" />
-              Filter zuruecksetzen
+              {t('common.resetFilter')}
             </button>
           )}
         </div>
@@ -499,7 +503,7 @@ export default function Aufgaben() {
         <div className="flex items-center justify-center py-16">
           <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
           <span className="ml-2 text-sm text-gray-500">
-            Aufgaben werden geladen...
+            {t('aufgaben.loading')}
           </span>
         </div>
       )}
@@ -507,12 +511,12 @@ export default function Aufgaben() {
       {error && (
         <div className="flex items-center justify-center py-8 text-red-600">
           <AlertCircle className="w-5 h-5 mr-2" />
-          <span className="text-sm">Fehler beim Laden: {error}</span>
+          <span className="text-sm">{t('common.loadError')}: {error}</span>
           <button
             onClick={refetch}
             className="ml-3 text-sm underline hover:no-underline"
           >
-            Erneut versuchen
+            {t('common.retry')}
           </button>
         </div>
       )}
@@ -537,7 +541,7 @@ export default function Aufgaben() {
                   col.headerColor,
                 )}
               >
-                <span>{col.title}</span>
+                <span>{t(col.titleKey)}</span>
                 <span className="bg-white/60 rounded-full px-2 py-0.5 text-xs">
                   {tasks[col.id]?.length || 0}
                 </span>

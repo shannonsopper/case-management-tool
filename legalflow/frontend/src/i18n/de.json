@@ -1,0 +1,488 @@
+{
+  "common": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "create": "Anlegen",
+    "add": "Hinzufügen",
+    "upload": "Hochladen",
+    "download": "Herunterladen",
+    "uploading": "Wird hochgeladen...",
+    "sending": "Wird gesendet...",
+    "send": "Senden",
+    "close": "Schließen",
+    "open": "Öffnen",
+    "loading": "Laden...",
+    "retry": "Erneut versuchen",
+    "search": "Suchen",
+    "filter": "Filter",
+    "resetFilter": "Filter zurücksetzen",
+    "yes": "Ja",
+    "no": "Nein",
+    "required": "*",
+    "optional": "(optional)",
+    "selectOption": "– Auswählen –",
+    "back": "Zurück",
+    "backToList": "Zurück zur Liste",
+    "loadError": "Fehler beim Laden",
+    "saveError": "Fehler beim Speichern",
+    "deleteError": "Fehler beim Löschen",
+    "createError": "Fehler beim Erstellen",
+    "uploadError": "Fehler beim Upload",
+    "notFound": "Nicht gefunden",
+    "empty": "---",
+    "all": "Alle",
+    "noData": "Keine Daten verfügbar",
+    "actions": "Aktionen",
+    "status": "Status",
+    "type": "Typ",
+    "date": "Datum",
+    "title": "Titel",
+    "name": "Name",
+    "email": "E-Mail",
+    "description": "Beschreibung",
+    "notes": "Notizen",
+    "size": "Größe",
+    "weitere": "weitere"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "Englisch",
+    "switchTo": "Zu {{lang}} wechseln"
+  },
+  "nav": {
+    "verfahren": "Verfahren",
+    "kalender": "Kalender",
+    "aufgaben": "Aufgaben",
+    "dokumente": "Dokumente",
+    "rvg": "RVG",
+    "email": "E-Mail",
+    "reports": "Reports",
+    "einstellungen": "Einstellungen"
+  },
+  "status": {
+    "laufend": "Laufend",
+    "erledigt": "Erledigt",
+    "ruhend": "Ruhend",
+    "ausgesetzt": "Ausgesetzt",
+    "offen": "Offen",
+    "in_bearbeitung": "In Bearbeitung",
+    "warten_gericht": "Warten auf Gericht",
+    "zur_pruefung": "Zur Prüfung",
+    "allStatus": "Alle Status"
+  },
+  "priority": {
+    "niedrig": "Niedrig",
+    "normal": "Normal",
+    "hoch": "Hoch",
+    "kritisch": "Kritisch",
+    "label": "Priorität"
+  },
+  "instanz": {
+    "vorgerichtlich": "Vorgerichtlich",
+    "mahnverfahren": "Mahnverfahren",
+    "instanz1": "1. Instanz",
+    "instanz2": "2. Instanz",
+    "revision": "Revision",
+    "nzb": "NZB",
+    "nzbLong": "Nichtzulassungsbeschwerde",
+    "ev": "Einstweilige Verfügung",
+    "beschwerde": "Beschwerde",
+    "zvollstreckung": "Vollstreckung",
+    "zvollstreckungLong": "Zwangsvollstreckung",
+    "insolvenz": "Insolvenz",
+    "noInstanzen": "Keine Instanzen vorhanden",
+    "keineInstanzen": "Keine Instanzen",
+    "label": "Instanzen",
+    "newInstanz": "Neue Instanz"
+  },
+  "ergebnis": {
+    "gewonnen": "Gewonnen",
+    "verloren": "Verloren",
+    "vergleich": "Vergleich",
+    "ruecknahme": "Rücknahme"
+  },
+  "verfahren": {
+    "title": "Verfahren",
+    "titleSingular": "Verfahren",
+    "newVerfahren": "Neues Verfahren",
+    "createNew": "Neues Verfahren anlegen",
+    "kpi": {
+      "laufende": "Laufende Verfahren",
+      "kritischeFristen": "Kritische Fristen",
+      "termineHeute": "Termine heute",
+      "gebuehrenvolumen": "Gebührenvolumen"
+    },
+    "searchPlaceholder": "Az., Mandant oder Gegner suchen...",
+    "allAnwaelte": "Alle Anwälte",
+    "allVerfahren": "Alle Verfahren",
+    "table": {
+      "az": "Az.",
+      "mandant": "Mandant",
+      "gegner": "Gegner",
+      "instanz": "Instanz",
+      "gericht": "Gericht",
+      "naechsteFrist": "Nächste Frist",
+      "streitwert": "Streitwert",
+      "anwalt": "Anwalt",
+      "status": "Status"
+    },
+    "fields": {
+      "aktenzeichen": "Aktenzeichen",
+      "aktenzeichenRequired": "Aktenzeichen ist erforderlich",
+      "aktenzeichenExists": "Aktenzeichen existiert bereits",
+      "mandant": "Mandant",
+      "gegner": "Gegner",
+      "anwalt": "Anwalt",
+      "streitwert": "Streitwert (€)",
+      "forderungsart": "Forderungsart",
+      "beschreibung": "Beschreibung",
+      "beschreibungPlaceholder": "Kurze Beschreibung des Verfahrens...",
+      "status": "Status",
+      "prioritaet": "Priorität",
+      "pkh": "Prozesskostenhilfe (PKH)",
+      "raGegner": "RA Gegner:",
+      "instanzen": "Instanzen"
+    },
+    "forderungsarten": {
+      "Kaufpreisforderung": "Kaufpreisforderung",
+      "Schadensersatz": "Schadensersatz",
+      "Mietforderung": "Mietforderung",
+      "Werkvertrag": "Werkvertrag",
+      "Versicherungsleistung": "Versicherungsleistung",
+      "Darlehen": "Darlehen",
+      "Arbeitsrecht": "Arbeitsrecht",
+      "Sonstige": "Sonstige"
+    },
+    "emptyState": "Keine Verfahren gefunden",
+    "loading": "Verfahren werden geladen...",
+    "openDetails": "Details öffnen",
+    "notFound": "Verfahren nicht gefunden",
+    "select": "-- Verfahren wählen --",
+    "selectPrompt": "Verfahren auswählen"
+  },
+  "kalender": {
+    "title": "Kalender",
+    "previous": "Vorheriger",
+    "next": "Nächster",
+    "weekdays": ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
+    "loading": "Termine werden geladen...",
+    "noEntries": "Keine Einträge an diesem Tag",
+    "termine": "Termine",
+    "fristen": "Fristen",
+    "newTermin": "Neuer Termin"
+  },
+  "aufgaben": {
+    "title": "Aufgaben",
+    "newAufgabe": "Neue Aufgabe",
+    "createAufgabe": "Aufgabe erstellen",
+    "columns": {
+      "offen": "Offen",
+      "in_bearbeitung": "In Bearbeitung",
+      "warten_gericht": "Warten auf Gericht",
+      "zur_pruefung": "Zur Prüfung",
+      "erledigt": "Erledigt"
+    },
+    "typen": {
+      "schriftsatz": "Schriftsatz",
+      "frist": "Frist",
+      "gericht": "Gericht",
+      "rvg": "RVG",
+      "pruefung": "Prüfung",
+      "mandant": "Mandant",
+      "allgemein": "Allgemein",
+      "aufgabe": "Aufgabe",
+      "recherche": "Recherche",
+      "telefonat": "Telefonat"
+    },
+    "allTypes": "Alle Typen",
+    "allAnwaelte": "Alle Anwälte",
+    "fields": {
+      "titel": "Titel",
+      "titelPlaceholder": "Aufgabe beschreiben...",
+      "beschreibung": "Beschreibung",
+      "beschreibungPlaceholder": "Weitere Details...",
+      "typ": "Typ",
+      "prioritaet": "Priorität",
+      "anwalt": "Anwalt",
+      "noAnwalt": "-- Kein Anwalt --",
+      "verfahrenId": "Verfahren ID",
+      "verfahrenIdPlaceholder": "Optional: Verfahren-ID eingeben",
+      "faelligAm": "Fällig am"
+    },
+    "loading": "Aufgaben werden geladen...",
+    "emptyState": "Keine Aufgaben vorhanden"
+  },
+  "fristen": {
+    "title": "Fristen",
+    "newFrist": "Neue Frist",
+    "typen": {
+      "frist": "Frist",
+      "vorfrist": "Vorfrist",
+      "wiedervorlage": "Wiedervorlage",
+      "notfrist": "Notfrist"
+    },
+    "fields": {
+      "titel": "Titel",
+      "typ": "Typ",
+      "faelligAm": "Fällig am"
+    },
+    "emptyState": "Keine Fristen vorhanden",
+    "count": "{{count}} Fristen",
+    "heute": "Heute",
+    "morgen": "Morgen",
+    "tage": "{{count}} Tage",
+    "ueberfaellig": "{{count}} T. überfällig",
+    "anstehende": "Anstehende Fristen",
+    "keineAnstehend": "Keine anstehenden Fristen"
+  },
+  "termine": {
+    "title": "Termine",
+    "newTermin": "Neuer Termin",
+    "typen": {
+      "verhandlung": "Verhandlung",
+      "guetetermin": "Gütetermin",
+      "verkuendung": "Verkündung",
+      "besprechung": "Besprechung",
+      "ortstermin": "Ortstermin"
+    },
+    "fields": {
+      "titel": "Titel",
+      "typ": "Typ",
+      "datum": "Datum",
+      "uhrzeit": "Uhrzeit",
+      "datumUhrzeit": "Datum / Uhrzeit",
+      "ort": "Ort"
+    },
+    "emptyState": "Keine Termine vorhanden",
+    "count": "{{count}} Termine"
+  },
+  "dokumente": {
+    "title": "Dokumente",
+    "upload": "Dokument hochladen",
+    "gridView": "Kachelansicht",
+    "listView": "Listenansicht",
+    "dropFiles": "Dateien hierher ziehen",
+    "orClickToBrowse": "oder klicken zum Durchsuchen",
+    "uploadSuccess": "Upload erfolgreich!",
+    "selectType": "-- Typ wählen --",
+    "notesPlaceholder": "Optionale Anmerkungen...",
+    "documentType": "Dokument-Typ",
+    "unnamed": "Unbenannt",
+    "typen": {
+      "all": "Alle Typen",
+      "klageschrift": "Klageschrift",
+      "schriftsatz": "Schriftsatz",
+      "urteil": "Urteil",
+      "beschluss": "Beschluss",
+      "gutachten": "Gutachten",
+      "vertrag": "Vertrag",
+      "korrespondenz": "Korrespondenz",
+      "vollmacht": "Vollmacht",
+      "rechnung": "Rechnung",
+      "sonstiges": "Sonstiges"
+    },
+    "table": {
+      "dateiname": "Dateiname",
+      "verfahren": "Verfahren",
+      "typ": "Typ",
+      "groesse": "Größe",
+      "hochgeladenAm": "Hochgeladen am",
+      "hochgeladen": "Hochgeladen"
+    },
+    "loading": "Dokumente werden geladen...",
+    "emptyState": "Keine Dokumente gefunden",
+    "emptyHint": "Laden Sie ein Dokument hoch, um zu beginnen",
+    "deleteConfirm": "Dokument \"{{name}}\" wirklich löschen?",
+    "noDocs": "Keine Dokumente vorhanden",
+    "count": "{{count}} Dokumente"
+  },
+  "rvg": {
+    "title": "RVG-Abrechnung",
+    "subtitle": "Gebührenberechnung nach dem Rechtsanwaltsvergütungsgesetz",
+    "tabs": {
+      "positionen": "Positionen",
+      "rechnung": "Rechnung"
+    },
+    "selectCase": "Verfahren auswählen",
+    "selectCaseHint": "Wählen Sie oben ein Verfahren aus, um die RVG-Abrechnung zu starten",
+    "table": {
+      "vvNr": "VV-Nr.",
+      "bezeichnung": "Bezeichnung",
+      "satz": "Satz",
+      "gebuehrenwert": "Gebührenwert",
+      "anrechnung": "Anrechnung",
+      "netto": "Netto"
+    },
+    "sums": {
+      "gebuehren": "Gebühren:",
+      "auslagen": "Auslagen:",
+      "netto": "Netto:",
+      "ust": "USt. (19%)",
+      "ust19": "19% USt:",
+      "brutto": "Brutto:"
+    },
+    "positionenAdd": "Position hinzufügen",
+    "emptyPositionen": "Keine Positionen vorhanden",
+    "emptyRvgPositionen": "Keine RVG-Positionen vorhanden",
+    "openRvg": "RVG-Abrechnung öffnen",
+    "rechnungen": "Rechnungen",
+    "generateRechnung": "Rechnung als PDF generieren",
+    "noRechnungen": "Noch keine Rechnungen generiert",
+    "invoiceNr": "Rechnung",
+    "createCalc": "Berechnung erstellen",
+    "streitwert": "Streitwert",
+    "pkhActive": "Berechnung nach PKH-Tabelle aktiv",
+    "gebuehrenwertLabel": "Gebührenwert für Streitwert",
+    "gebuehrenwertHint": "1,0-Gebühr nach RVG-Tabelle",
+    "commonVV": "Häufige VV-Positionen",
+    "details": {
+      "azIntern": "Az. Intern",
+      "mandant": "Mandant",
+      "gegner": "Gegner",
+      "streitwert": "Streitwert"
+    }
+  },
+  "reports": {
+    "title": "Reports & Statistiken",
+    "kpi": {
+      "gesamtverfahren": "Gesamtverfahren",
+      "laufende": "Laufende Verfahren",
+      "kritischeFristen": "Kritische Fristen",
+      "offeneAufgaben": "Offene Aufgaben",
+      "gebuehrenvolumen": "Gebührenvolumen"
+    },
+    "sections": {
+      "verfahrenStatus": "Verfahren nach Status",
+      "verfahrenAnwalt": "Verfahren nach Anwalt",
+      "ergebnisVerteilung": "Ergebnis-Verteilung",
+      "anwaltsauslastung": "Anwaltsauslastung",
+      "anstehendeFristen": "Anstehende Fristen"
+    },
+    "table": {
+      "anwalt": "Anwalt",
+      "laufendeVerfahren": "Laufende Verfahren",
+      "offeneAufgaben": "Offene Aufgaben",
+      "offeneFristen": "Offene Fristen",
+      "frist": "Frist",
+      "verfahren": "Verfahren",
+      "titel": "Titel"
+    },
+    "timeFilter": {
+      "7d": "7 Tage",
+      "monat": "Monat",
+      "quartal": "Quartal",
+      "jahr": "Jahr",
+      "gesamt": "Gesamt"
+    }
+  },
+  "email": {
+    "title": "E-Mail Center",
+    "tabs": {
+      "verlauf": "E-Mail Verlauf",
+      "regeln": "Benachrichtigungsregeln",
+      "senden": "E-Mail senden"
+    },
+    "table": {
+      "datum": "Datum",
+      "empfaenger": "Empfänger",
+      "betreff": "Betreff",
+      "typ": "Typ",
+      "status": "Status"
+    },
+    "fields": {
+      "empfaenger": "Empfänger",
+      "empfaengerPlaceholder": "empfaenger@beispiel.de",
+      "betreff": "Betreff",
+      "betreffPlaceholder": "Betreff der E-Mail",
+      "verfahren": "Verfahren (optional)",
+      "noVerfahren": "Kein Verfahren zuordnen",
+      "nachricht": "Nachricht",
+      "nachrichtPlaceholder": "Ihre Nachricht...",
+      "uhrzeit": "Uhrzeit:"
+    },
+    "sendSuccess": "E-Mail wurde erfolgreich gesendet.",
+    "sendError": "Fehler beim Senden",
+    "loading": "E-Mails werden geladen...",
+    "loadingRules": "Regeln werden geladen...",
+    "emptyState": "Keine E-Mails gefunden",
+    "emptyRules": "Keine Benachrichtigungsregeln vorhanden",
+    "detailCount": "{{count}} E-Mails",
+    "standard": "Standard"
+  },
+  "einstellungen": {
+    "title": "Einstellungen",
+    "tabs": {
+      "anwaelte": "Anwälte",
+      "smtp": "SMTP-Konfiguration",
+      "system": "System"
+    },
+    "anwaelte": {
+      "newAnwalt": "Neuer Anwalt",
+      "createAnwalt": "Neuen Anwalt anlegen",
+      "editAnwalt": "Anwalt bearbeiten",
+      "registered": "{{count}} Anwälte registriert",
+      "registeredSingular": "{{count}} Anwalt registriert",
+      "loading": "Anwälte werden geladen...",
+      "emptyState": "Keine Anwälte vorhanden",
+      "fields": {
+        "name": "Name",
+        "namePlaceholder": "Max Mustermann",
+        "kuerzel": "Kürzel",
+        "kuerzelPlaceholder": "MM",
+        "email": "E-Mail",
+        "emailPlaceholder": "anwalt@kanzlei.de",
+        "rolle": "Rolle",
+        "farbe": "Farbe"
+      },
+      "rollen": {
+        "anwalt": "Anwalt",
+        "partner": "Partner",
+        "admin": "Admin",
+        "sekretariat": "Sekretariat"
+      }
+    },
+    "smtp": {
+      "infoBanner": "SMTP-Einstellungen werden über die .env Datei konfiguriert. Die Werte hier dienen zur Übersicht und zum Testen der Verbindung.",
+      "host": "SMTP Host",
+      "hostPlaceholder": "smtp.example.com",
+      "port": "SMTP Port",
+      "username": "Benutzername",
+      "usernamePlaceholder": "mail@kanzlei.de",
+      "password": "Passwort",
+      "passwordPlaceholder": "Passwort eingeben",
+      "sender": "Absender-Adresse",
+      "senderPlaceholder": "kanzlei@legalflow.de",
+      "testConnection": "Verbindung testen",
+      "connectionSuccess": "Verbindung erfolgreich hergestellt.",
+      "connectionFail": "Verbindungstest fehlgeschlagen",
+      "saveSuccess": "Einstellungen wurden gespeichert. Bitte starten Sie den Server neu, damit die Änderungen wirksam werden."
+    },
+    "system": {
+      "info": "Systeminformationen",
+      "stats": "Statistiken",
+      "loadingStats": "Statistiken werden geladen...",
+      "labels": {
+        "appName": "App-Name",
+        "version": "Version",
+        "database": "Datenbank",
+        "backendPort": "Backend-Port",
+        "runtime": "Runtime",
+        "gesamtverfahren": "Gesamtverfahren",
+        "laufende": "Laufende Verfahren",
+        "offeneAufgaben": "Offene Aufgaben",
+        "kritischeFristen": "Kritische Fristen"
+      }
+    }
+  },
+  "tabs": {
+    "fristen": "Fristen",
+    "termine": "Termine",
+    "aufgaben": "Aufgaben",
+    "dokumente": "Dokumente",
+    "rvg": "RVG",
+    "email": "E-Mail"
+  }
+}

@@ -1,29 +1,34 @@
 import Badge from './Badge';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
-const TYP_LABELS = {
-  vorgerichtlich: 'Vorgerichtlich',
-  mahnverfahren: 'Mahnverfahren',
-  instanz1: '1. Instanz',
-  instanz2: '2. Instanz',
-  revision: 'Revision',
-  nzb: 'Nichtzulassungsbeschwerde',
-  ev: 'Einstweilige Verfügung',
-  beschwerde: 'Beschwerde',
-  zvollstreckung: 'Zwangsvollstreckung',
-  insolvenz: 'Insolvenz',
+const TYP_KEYS = {
+  vorgerichtlich: 'instanz.vorgerichtlich',
+  mahnverfahren: 'instanz.mahnverfahren',
+  instanz1: 'instanz.instanz1',
+  instanz2: 'instanz.instanz2',
+  revision: 'instanz.revision',
+  nzb: 'instanz.nzbLong',
+  ev: 'instanz.ev',
+  beschwerde: 'instanz.beschwerde',
+  zvollstreckung: 'instanz.zvollstreckungLong',
+  insolvenz: 'instanz.insolvenz',
 };
 
 export default function InstanzTimeline({ instanzen = [] }) {
-  if (!instanzen.length) return <p className="text-sm text-gray-400">Keine Instanzen vorhanden</p>;
+  const { t, i18n } = useTranslation();
+  if (!instanzen.length) return <p className="text-sm text-gray-400">{t('instanz.noInstanzen')}</p>;
 
   const sorted = [...instanzen].sort((a, b) => a.reihenfolge - b.reihenfolge);
+  const locale = i18n.language?.startsWith('en') ? 'en-GB' : 'de-DE';
 
   return (
     <div className="relative">
       {sorted.map((inst, idx) => {
         const isLast = idx === sorted.length - 1;
         const isActive = inst.status === 'offen' || inst.status === 'laufend';
+        const typKey = TYP_KEYS[inst.typ];
+        const typLabel = typKey ? t(typKey) : inst.typ;
         return (
           <div key={inst.id} className="flex gap-3 pb-6 last:pb-0">
             {/* Dot + Line */}
@@ -37,7 +42,7 @@ export default function InstanzTimeline({ instanzen = [] }) {
             {/* Content */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-medium text-sm">{TYP_LABELS[inst.typ] || inst.typ}</span>
+                <span className="font-medium text-sm">{typLabel}</span>
                 <Badge variant={inst.status === 'abgeschlossen' ? 'erledigt' : inst.status === 'offen' ? 'laufend' : 'ruhend'}>
                   {inst.status}
                 </Badge>
@@ -47,8 +52,8 @@ export default function InstanzTimeline({ instanzen = [] }) {
               {inst.az_gericht && <p className="text-xs text-gray-400">Az: {inst.az_gericht}</p>}
               {inst.richter && <p className="text-xs text-gray-400">Ri. {inst.richter}</p>}
               <div className="flex gap-3 mt-1 text-xs text-gray-400">
-                {inst.datum_einreichung && <span>Eingereicht: {new Date(inst.datum_einreichung).toLocaleDateString('de-DE')}</span>}
-                {inst.datum_urteil && <span>Urteil: {new Date(inst.datum_urteil).toLocaleDateString('de-DE')}</span>}
+                {inst.datum_einreichung && <span>{new Date(inst.datum_einreichung).toLocaleDateString(locale)}</span>}
+                {inst.datum_urteil && <span>{new Date(inst.datum_urteil).toLocaleDateString(locale)}</span>}
               </div>
             </div>
           </div>

@@ -14,6 +14,7 @@ import {
   Plus,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import AnwaltAvatar from '../components/AnwaltAvatar';
@@ -26,11 +27,10 @@ import { useApi, apiGet, apiPost } from '../hooks/useApi';
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value || 0);
+function useFormatCurrency() {
+  const { i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? 'en-GB' : 'de-DE';
+  return (value) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(value || 0);
 }
 
 // ---------------------------------------------------------------------------
@@ -38,6 +38,8 @@ function formatCurrency(value) {
 // ---------------------------------------------------------------------------
 
 function DetailPanel({ verfahren, onClose }) {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -79,7 +81,7 @@ function DetailPanel({ verfahren, onClose }) {
                 <span className="font-mono font-bold text-sm text-gray-900 truncate">
                   {v.az_intern}
                 </span>
-                <Badge variant={v.status?.toLowerCase()}>{v.status}</Badge>
+                <Badge variant={v.status?.toLowerCase()} />
               </div>
               <button
                 onClick={onClose}
@@ -101,7 +103,7 @@ function DetailPanel({ verfahren, onClose }) {
                   <div className="space-y-3">
                     <div>
                       <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">
-                        Mandant
+                        {t('verfahren.table.mandant')}
                       </p>
                       <p className="text-sm font-medium text-gray-900">
                         {v.mandant_name || '---'}
@@ -109,7 +111,7 @@ function DetailPanel({ verfahren, onClose }) {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">
-                        Gegner
+                        {t('verfahren.table.gegner')}
                       </p>
                       <p className="text-sm font-medium text-gray-900">
                         {v.gegner_name || '---'}
@@ -121,7 +123,7 @@ function DetailPanel({ verfahren, onClose }) {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">
-                        Streitwert
+                        {t('verfahren.table.streitwert')}
                       </p>
                       <p className="text-sm font-semibold text-gray-900">
                         {formatCurrency(v.streitwert)}
@@ -129,7 +131,7 @@ function DetailPanel({ verfahren, onClose }) {
                     </div>
                     <div>
                       <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">
-                        Forderungsart
+                        {t('verfahren.fields.forderungsart')}
                       </p>
                       <p className="text-sm text-gray-900">
                         {v.forderungsart || '---'}
@@ -141,7 +143,7 @@ function DetailPanel({ verfahren, onClose }) {
                   {v.anwalt_kuerzel && (
                     <div>
                       <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-1">
-                        Anwalt
+                        {t('verfahren.table.anwalt')}
                       </p>
                       <div className="flex items-center gap-2">
                         <AnwaltAvatar
@@ -161,7 +163,7 @@ function DetailPanel({ verfahren, onClose }) {
                   {v.instanzen && v.instanzen.length > 0 && (
                     <div>
                       <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">
-                        Instanzen
+                        {t('verfahren.fields.instanzen')}
                       </p>
                       <InstanzTimeline instanzen={v.instanzen} />
                     </div>
@@ -177,7 +179,7 @@ function DetailPanel({ verfahren, onClose }) {
                 className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
-                Details oeffnen
+                {t('verfahren.openDetails')}
               </Link>
             </div>
           </>
@@ -192,6 +194,7 @@ function DetailPanel({ verfahren, onClose }) {
 // ---------------------------------------------------------------------------
 
 function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
+  const { t } = useTranslation();
   const { data: mandanten } = useApi('/api/mandanten');
   const { data: gegnerList } = useApi('/api/gegner');
   const [saving, setSaving] = useState(false);
@@ -211,9 +214,11 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
 
   const updateField = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
 
+  const forderungsartOptions = ['Kaufpreisforderung', 'Schadensersatz', 'Mietforderung', 'Werkvertrag', 'Versicherungsleistung', 'Darlehen', 'Arbeitsrecht', 'Sonstige'];
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.az_intern.trim()) return setError('Aktenzeichen ist erforderlich');
+    if (!form.az_intern.trim()) return setError(t('verfahren.fields.aktenzeichenRequired'));
     setSaving(true);
     setError(null);
     try {
@@ -229,7 +234,7 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
       onCreated();
       onClose();
     } catch (err) {
-      setError(err.message.includes('409') ? 'Aktenzeichen existiert bereits' : 'Fehler beim Speichern');
+      setError(err.message.includes('409') ? t('verfahren.fields.aktenzeichenExists') : t('common.saveError'));
     } finally {
       setSaving(false);
     }
@@ -243,7 +248,7 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-bold text-gray-900">Neues Verfahren anlegen</h2>
+            <h2 className="text-lg font-bold text-gray-900">{t('verfahren.createNew')}</h2>
             <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
               <X className="w-5 h-5" />
             </button>
@@ -258,27 +263,27 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
 
             {/* Az. intern */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Aktenzeichen *</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.aktenzeichen')} *</label>
               <input type="text" required value={form.az_intern} onChange={e => updateField('az_intern', e.target.value)}
-                placeholder="z.B. 2026-00123"
+                placeholder="2026-00123"
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]" />
             </div>
 
             {/* Mandant + Gegner */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Mandant</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.mandant')}</label>
                 <select value={form.mandant_id} onChange={e => updateField('mandant_id', e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
-                  <option value="">– Auswählen –</option>
+                  <option value="">{t('common.selectOption')}</option>
                   {(mandanten || []).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Gegner</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.gegner')}</label>
                 <select value={form.gegner_id} onChange={e => updateField('gegner_id', e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
-                  <option value="">– Auswählen –</option>
+                  <option value="">{t('common.selectOption')}</option>
                   {(gegnerList || []).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
                 </select>
               </div>
@@ -287,66 +292,61 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
             {/* Anwalt + Streitwert */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Anwalt</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.anwalt')}</label>
                 <select value={form.anwalt_id} onChange={e => updateField('anwalt_id', e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
-                  <option value="">– Auswählen –</option>
+                  <option value="">{t('common.selectOption')}</option>
                   {(anwaelte || []).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Streitwert (€)</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.streitwert')}</label>
                 <input type="number" step="0.01" min="0" value={form.streitwert} onChange={e => updateField('streitwert', e.target.value)}
-                  placeholder="0,00"
+                  placeholder="0.00"
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]" />
               </div>
             </div>
 
             {/* Forderungsart */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Forderungsart</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.forderungsart')}</label>
               <select value={form.forderungsart} onChange={e => updateField('forderungsart', e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
-                <option value="">– Auswählen –</option>
-                <option value="Kaufpreisforderung">Kaufpreisforderung</option>
-                <option value="Schadensersatz">Schadensersatz</option>
-                <option value="Mietforderung">Mietforderung</option>
-                <option value="Werkvertrag">Werkvertrag</option>
-                <option value="Versicherungsleistung">Versicherungsleistung</option>
-                <option value="Darlehen">Darlehen</option>
-                <option value="Arbeitsrecht">Arbeitsrecht</option>
-                <option value="Sonstige">Sonstige</option>
+                <option value="">{t('common.selectOption')}</option>
+                {forderungsartOptions.map(opt => (
+                  <option key={opt} value={opt}>{t(`verfahren.forderungsarten.${opt}`)}</option>
+                ))}
               </select>
             </div>
 
             {/* Status + Priorität */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.status')}</label>
                 <select value={form.status} onChange={e => updateField('status', e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
-                  <option value="laufend">Laufend</option>
-                  <option value="ruhend">Ruhend</option>
-                  <option value="ausgesetzt">Ausgesetzt</option>
+                  <option value="laufend">{t('status.laufend')}</option>
+                  <option value="ruhend">{t('status.ruhend')}</option>
+                  <option value="ausgesetzt">{t('status.ausgesetzt')}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Priorität</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.prioritaet')}</label>
                 <select value={form.prioritaet} onChange={e => updateField('prioritaet', e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]">
-                  <option value="niedrig">Niedrig</option>
-                  <option value="normal">Normal</option>
-                  <option value="hoch">Hoch</option>
-                  <option value="kritisch">Kritisch</option>
+                  <option value="niedrig">{t('priority.niedrig')}</option>
+                  <option value="normal">{t('priority.normal')}</option>
+                  <option value="hoch">{t('priority.hoch')}</option>
+                  <option value="kritisch">{t('priority.kritisch')}</option>
                 </select>
               </div>
             </div>
 
             {/* Beschreibung */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Beschreibung</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('verfahren.fields.beschreibung')}</label>
               <textarea rows={3} value={form.beschreibung} onChange={e => updateField('beschreibung', e.target.value)}
-                placeholder="Kurze Beschreibung des Verfahrens..."
+                placeholder={t('verfahren.fields.beschreibungPlaceholder')}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] resize-none" />
             </div>
 
@@ -358,19 +358,19 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
                 <span className={clsx('inline-block h-4 w-4 rounded-full bg-white transition-transform',
                   form.ist_pkh ? 'translate-x-6' : 'translate-x-1')} />
               </button>
-              <span className="text-sm text-gray-700">Prozesskostenhilfe (PKH)</span>
+              <span className="text-sm text-gray-700">{t('verfahren.fields.pkh')}</span>
             </div>
 
             {/* Actions */}
             <div className="flex justify-end gap-3 pt-2">
               <button type="button" onClick={onClose}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
-                Abbrechen
+                {t('common.cancel')}
               </button>
               <button type="submit" disabled={saving}
                 className="px-4 py-2 text-sm font-medium text-white bg-[#185FA5] rounded-lg hover:bg-[#14518d] disabled:opacity-50 flex items-center gap-2">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
-                Verfahren anlegen
+                {t('verfahren.createNew')}
               </button>
             </div>
           </form>
@@ -385,6 +385,8 @@ function NeuesVerfahrenModal({ open, onClose, onCreated, anwaelte }) {
 // ---------------------------------------------------------------------------
 
 export default function VerfahrenListe() {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Filter state derived from URL params
@@ -458,47 +460,39 @@ export default function VerfahrenListe() {
 
   return (
     <div className="space-y-6">
-      {/* ----------------------------------------------------------------- */}
-      {/* KPI Bar                                                           */}
-      {/* ----------------------------------------------------------------- */}
+      {/* KPI Bar */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KPICard
-          label="Laufende Verfahren"
+          label={t('verfahren.kpi.laufende')}
           value={statsLoading ? '...' : stats?.laufende_verfahren ?? 0}
           icon={Briefcase}
           color="#185FA5"
           lightColor="#E6F1FB"
         />
         <KPICard
-          label="Kritische Fristen"
+          label={t('verfahren.kpi.kritischeFristen')}
           value={statsLoading ? '...' : stats?.kritische_fristen ?? 0}
           icon={AlertTriangle}
           color="#A32D2D"
           lightColor="#FCEBEB"
         />
         <KPICard
-          label="Termine heute"
+          label={t('verfahren.kpi.termineHeute')}
           value={statsLoading ? '...' : stats?.termine_heute ?? 0}
           icon={Calendar}
           color="#185FA5"
           lightColor="#E6F1FB"
         />
         <KPICard
-          label="Gebuehrenvolumen"
-          value={
-            statsLoading
-              ? '...'
-              : formatCurrency(stats?.gebuehrenvolumen)
-          }
+          label={t('verfahren.kpi.gebuehrenvolumen')}
+          value={statsLoading ? '...' : formatCurrency(stats?.gebuehrenvolumen)}
           icon={Calculator}
           color="#3B6D11"
           lightColor="#EAF3DE"
         />
       </div>
 
-      {/* ----------------------------------------------------------------- */}
-      {/* Search & Filter Bar                                               */}
-      {/* ----------------------------------------------------------------- */}
+      {/* Search & Filter Bar */}
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search */}
@@ -508,7 +502,7 @@ export default function VerfahrenListe() {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Az., Mandant oder Gegner suchen..."
+              placeholder={t('verfahren.searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
             />
             {searchInput && (
@@ -527,11 +521,11 @@ export default function VerfahrenListe() {
             onChange={(e) => updateFilter('status', e.target.value)}
             className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[140px]"
           >
-            <option value="">Alle Status</option>
-            <option value="laufend">Laufend</option>
-            <option value="erledigt">Erledigt</option>
-            <option value="ruhend">Ruhend</option>
-            <option value="ausgesetzt">Ausgesetzt</option>
+            <option value="">{t('status.allStatus')}</option>
+            <option value="laufend">{t('status.laufend')}</option>
+            <option value="erledigt">{t('status.erledigt')}</option>
+            <option value="ruhend">{t('status.ruhend')}</option>
+            <option value="ausgesetzt">{t('status.ausgesetzt')}</option>
           </select>
 
           {/* Anwalt Filter */}
@@ -540,7 +534,7 @@ export default function VerfahrenListe() {
             onChange={(e) => updateFilter('anwalt_id', e.target.value)}
             className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[160px]"
           >
-            <option value="">Alle Anwaelte</option>
+            <option value="">{t('verfahren.allAnwaelte')}</option>
             {(anwaelte || []).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -554,72 +548,52 @@ export default function VerfahrenListe() {
             className="flex items-center gap-2 px-4 py-2 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            Neues Verfahren
+            {t('verfahren.newVerfahren')}
           </button>
         </div>
       </div>
 
-      {/* ----------------------------------------------------------------- */}
-      {/* Case Table                                                        */}
-      {/* ----------------------------------------------------------------- */}
+      {/* Case Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {verfahrenLoading ? (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
             <span className="ml-2 text-sm text-gray-500">
-              Verfahren werden geladen...
+              {t('verfahren.loading')}
             </span>
           </div>
         ) : verfahrenError ? (
           <div className="flex items-center justify-center py-16 text-red-600">
             <AlertCircle className="w-5 h-5 mr-2" />
             <span className="text-sm">
-              Fehler beim Laden: {verfahrenError}
+              {t('common.loadError')}: {verfahrenError}
             </span>
             <button
               onClick={refetchVerfahren}
               className="ml-3 text-sm underline hover:no-underline"
             >
-              Erneut versuchen
+              {t('common.retry')}
             </button>
           </div>
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-gray-400">
             <Briefcase className="w-10 h-10 mb-2" />
-            <p className="text-sm">Keine Verfahren gefunden</p>
+            <p className="text-sm">{t('verfahren.emptyState')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Az.
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Mandant
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Gegner
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Instanz
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Gericht
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Naechste Frist
-                  </th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Streitwert
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Anwalt
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Status
-                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.az')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.mandant')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.gegner')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.instanz')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.gericht')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.naechsteFrist')}</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.streitwert')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.anwalt')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.status')}</th>
                   <th className="w-8" />
                 </tr>
               </thead>
@@ -635,12 +609,8 @@ export default function VerfahrenListe() {
                         {v.az_intern}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">
-                      {v.mandant_name}
-                    </td>
-                    <td className="px-4 py-3 text-gray-700">
-                      {v.gegner_name}
-                    </td>
+                    <td className="px-4 py-3 text-gray-700">{v.mandant_name}</td>
+                    <td className="px-4 py-3 text-gray-700">{v.gegner_name}</td>
                     <td className="px-4 py-3">
                       {v.aktuelle_instanz_typ ? (
                         <Badge variant={v.aktuelle_instanz_typ} />
@@ -678,9 +648,7 @@ export default function VerfahrenListe() {
                       )}
                     </td>
                     <td className="px-4 py-3">
-                      <Badge variant={v.status?.toLowerCase()}>
-                        {v.status}
-                      </Badge>
+                      <Badge variant={v.status?.toLowerCase()} />
                     </td>
                     <td className="px-4 py-3">
                       <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-gray-500 transition-colors" />
@@ -693,13 +661,7 @@ export default function VerfahrenListe() {
         )}
       </div>
 
-      {/* ----------------------------------------------------------------- */}
-      {/* Slide-in Detail Panel                                             */}
-      {/* ----------------------------------------------------------------- */}
-      <DetailPanel
-        verfahren={selected}
-        onClose={() => setSelected(null)}
-      />
+      <DetailPanel verfahren={selected} onClose={() => setSelected(null)} />
 
       <NeuesVerfahrenModal
         open={showNewModal}

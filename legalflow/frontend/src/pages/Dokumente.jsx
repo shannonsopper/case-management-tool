@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enGB } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import { useApi, apiDelete } from '../hooks/useApi';
@@ -31,13 +32,17 @@ function formatFileSize(bytes) {
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return '\u2013';
-  try {
-    return format(new Date(dateStr), 'dd.MM.yyyy HH:mm', { locale: de });
-  } catch {
-    return dateStr;
-  }
+function useFormatDate() {
+  const { i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? enGB : de;
+  return (dateStr) => {
+    if (!dateStr) return '\u2013';
+    try {
+      return format(new Date(dateStr), 'dd.MM.yyyy HH:mm', { locale });
+    } catch {
+      return dateStr;
+    }
+  };
 }
 
 function getFileIcon(dateiname) {
@@ -47,18 +52,18 @@ function getFileIcon(dateiname) {
   return File;
 }
 
-const DOK_TYPEN = [
-  { value: '', label: 'Alle Typen' },
-  { value: 'klageschrift', label: 'Klageschrift' },
-  { value: 'schriftsatz', label: 'Schriftsatz' },
-  { value: 'urteil', label: 'Urteil' },
-  { value: 'beschluss', label: 'Beschluss' },
-  { value: 'gutachten', label: 'Gutachten' },
-  { value: 'vertrag', label: 'Vertrag' },
-  { value: 'korrespondenz', label: 'Korrespondenz' },
-  { value: 'vollmacht', label: 'Vollmacht' },
-  { value: 'rechnung', label: 'Rechnung' },
-  { value: 'sonstiges', label: 'Sonstiges' },
+const DOK_TYPE_KEYS = [
+  { value: '', labelKey: 'dokumente.typen.all' },
+  { value: 'klageschrift', labelKey: 'dokumente.typen.klageschrift' },
+  { value: 'schriftsatz', labelKey: 'dokumente.typen.schriftsatz' },
+  { value: 'urteil', labelKey: 'dokumente.typen.urteil' },
+  { value: 'beschluss', labelKey: 'dokumente.typen.beschluss' },
+  { value: 'gutachten', labelKey: 'dokumente.typen.gutachten' },
+  { value: 'vertrag', labelKey: 'dokumente.typen.vertrag' },
+  { value: 'korrespondenz', labelKey: 'dokumente.typen.korrespondenz' },
+  { value: 'vollmacht', labelKey: 'dokumente.typen.vollmacht' },
+  { value: 'rechnung', labelKey: 'dokumente.typen.rechnung' },
+  { value: 'sonstiges', labelKey: 'dokumente.typen.sonstiges' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -66,6 +71,7 @@ const DOK_TYPEN = [
 // ---------------------------------------------------------------------------
 
 function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
+  const { t } = useTranslation();
   const [dragOver, setDragOver] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [verfahrenId, setVerfahrenId] = useState('');
@@ -162,7 +168,7 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
         >
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-            <h2 className="text-lg font-bold text-gray-900">Dokument hochladen</h2>
+            <h2 className="text-lg font-bold text-gray-900">{t('dokumente.upload')}</h2>
             <button
               onClick={handleClose}
               className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors"
@@ -176,7 +182,7 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
             {uploadSuccess ? (
               <div className="flex flex-col items-center py-8 text-green-600">
                 <CheckCircle className="w-12 h-12 mb-3" />
-                <p className="text-sm font-medium">Upload erfolgreich!</p>
+                <p className="text-sm font-medium">{t('dokumente.uploadSuccess')}</p>
               </div>
             ) : (
               <>
@@ -205,10 +211,10 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
                   ) : (
                     <>
                       <p className="text-sm text-gray-600 font-medium">
-                        Dateien hierher ziehen
+                        {t('dokumente.dropFiles')}
                       </p>
                       <p className="text-xs text-gray-400 mt-1">
-                        oder klicken zum Durchsuchen
+                        {t('dokumente.orClickToBrowse')}
                       </p>
                     </>
                   )}
@@ -224,7 +230,7 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
                 {/* Verfahren */}
                 <div>
                   <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
-                    Verfahren *
+                    {t('verfahren.titleSingular')} *
                   </label>
                   <select
                     value={verfahrenId}
@@ -232,7 +238,7 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
                     className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
                     required
                   >
-                    <option value="">-- Verfahren waehlen --</option>
+                    <option value="">{t('verfahren.select')}</option>
                     {(verfahrenList || []).map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.az_intern} - {v.mandant_name}
@@ -244,17 +250,17 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
                 {/* Dokument-Typ */}
                 <div>
                   <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
-                    Dokument-Typ
+                    {t('dokumente.documentType')}
                   </label>
                   <select
                     value={typ}
                     onChange={(e) => setTyp(e.target.value)}
                     className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
                   >
-                    <option value="">-- Typ waehlen --</option>
-                    {DOK_TYPEN.filter((t) => t.value).map((t) => (
-                      <option key={t.value} value={t.value}>
-                        {t.label}
+                    <option value="">{t('dokumente.selectType')}</option>
+                    {DOK_TYPE_KEYS.filter((item) => item.value).map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {t(item.labelKey)}
                       </option>
                     ))}
                   </select>
@@ -263,14 +269,14 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
                 {/* Notizen */}
                 <div>
                   <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">
-                    Notizen
+                    {t('common.notes')}
                   </label>
                   <textarea
                     value={notizen}
                     onChange={(e) => setNotizen(e.target.value)}
                     rows={3}
                     className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] resize-none"
-                    placeholder="Optionale Anmerkungen..."
+                    placeholder={t('dokumente.notesPlaceholder')}
                   />
                 </div>
 
@@ -291,12 +297,12 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
                   {uploading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Wird hochgeladen...
+                      {t('common.uploading')}
                     </>
                   ) : (
                     <>
                       <Upload className="w-4 h-4" />
-                      Hochladen
+                      {t('common.upload')}
                     </>
                   )}
                 </button>
@@ -314,6 +320,8 @@ function UploadModal({ open, onClose, verfahrenList, onSuccess }) {
 // ---------------------------------------------------------------------------
 
 function DokumentCard({ dok, onDelete }) {
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const Icon = getFileIcon(dok.dateiname || dok.originaldateiname);
 
   return (
@@ -328,14 +336,14 @@ function DokumentCard({ dok, onDelete }) {
             target="_blank"
             rel="noopener noreferrer"
             className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#185FA5] transition-colors"
-            title="Herunterladen"
+            title={t('common.download')}
           >
             <Download className="w-4 h-4" />
           </a>
           <button
             onClick={() => onDelete(dok)}
             className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600 transition-colors"
-            title="Loeschen"
+            title={t('common.delete')}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -343,12 +351,12 @@ function DokumentCard({ dok, onDelete }) {
       </div>
 
       <h4 className="text-sm font-medium text-gray-900 truncate mb-1">
-        {dok.dateiname || dok.originaldateiname || 'Unbenannt'}
+        {dok.dateiname || dok.originaldateiname || t('dokumente.unnamed')}
       </h4>
 
       {dok.typ && (
         <Badge variant="default" className="mb-2">
-          {DOK_TYPEN.find((t) => t.value === dok.typ)?.label || dok.typ}
+          {(() => { const it = DOK_TYPE_KEYS.find((x) => x.value === dok.typ); return it ? t(it.labelKey) : dok.typ; })()}
         </Badge>
       )}
 
@@ -370,6 +378,8 @@ function DokumentCard({ dok, onDelete }) {
 // ---------------------------------------------------------------------------
 
 export default function Dokumente() {
+  const { t } = useTranslation();
+  const formatDate = useFormatDate();
   const [view, setView] = useState('grid');
   const [showUpload, setShowUpload] = useState(false);
   const [verfahrenFilter, setVerfahrenFilter] = useState('');
@@ -392,7 +402,7 @@ export default function Dokumente() {
 
   const handleDelete = async (dok) => {
     const confirmed = window.confirm(
-      `Dokument "${dok.dateiname || dok.originaldateiname}" wirklich loeschen?`,
+      t('dokumente.deleteConfirm', { name: dok.dateiname || dok.originaldateiname }),
     );
     if (!confirmed) return;
 
@@ -410,7 +420,7 @@ export default function Dokumente() {
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <h1 className="text-xl font-bold text-gray-900">Dokumente</h1>
+            <h1 className="text-xl font-bold text-gray-900">{t('dokumente.title')}</h1>
 
             {/* View Toggle */}
             <div className="flex bg-gray-100 rounded-lg p-0.5">
@@ -422,7 +432,7 @@ export default function Dokumente() {
                     ? 'bg-white shadow-sm text-[#185FA5]'
                     : 'text-gray-400 hover:text-gray-600',
                 )}
-                title="Kachelansicht"
+                title={t('dokumente.gridView')}
               >
                 <Grid2X2 className="w-4 h-4" />
               </button>
@@ -434,7 +444,7 @@ export default function Dokumente() {
                     ? 'bg-white shadow-sm text-[#185FA5]'
                     : 'text-gray-400 hover:text-gray-600',
                 )}
-                title="Listenansicht"
+                title={t('dokumente.listView')}
               >
                 <List className="w-4 h-4" />
               </button>
@@ -448,7 +458,7 @@ export default function Dokumente() {
               onChange={(e) => setVerfahrenFilter(e.target.value)}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[160px]"
             >
-              <option value="">Alle Verfahren</option>
+              <option value="">{t('verfahren.allVerfahren')}</option>
               {verfahrenList.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.az_intern}
@@ -462,9 +472,9 @@ export default function Dokumente() {
               onChange={(e) => setTypFilter(e.target.value)}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[140px]"
             >
-              {DOK_TYPEN.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
+              {DOK_TYPE_KEYS.map((item) => (
+                <option key={item.value} value={item.value}>
+                  {t(item.labelKey)}
                 </option>
               ))}
             </select>
@@ -475,7 +485,7 @@ export default function Dokumente() {
               className="flex items-center gap-1.5 px-4 py-2 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors"
             >
               <Upload className="w-4 h-4" />
-              Hochladen
+              {t('common.upload')}
             </button>
           </div>
         </div>
@@ -485,21 +495,21 @@ export default function Dokumente() {
       {loading ? (
         <div className="flex items-center justify-center py-16">
           <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
-          <span className="ml-2 text-sm text-gray-500">Dokumente werden geladen...</span>
+          <span className="ml-2 text-sm text-gray-500">{t('dokumente.loading')}</span>
         </div>
       ) : error ? (
         <div className="flex items-center justify-center py-16 text-red-600">
           <AlertCircle className="w-5 h-5 mr-2" />
-          <span className="text-sm">Fehler beim Laden: {error}</span>
+          <span className="text-sm">{t('common.loadError')}: {error}</span>
           <button onClick={refetch} className="ml-3 text-sm underline hover:no-underline">
-            Erneut versuchen
+            {t('common.retry')}
           </button>
         </div>
       ) : list.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-200 flex flex-col items-center justify-center py-20 text-gray-400">
           <FileText className="w-12 h-12 mb-3" />
-          <p className="text-sm font-medium">Keine Dokumente gefunden</p>
-          <p className="text-xs mt-1">Laden Sie ein Dokument hoch, um zu beginnen</p>
+          <p className="text-sm font-medium">{t('dokumente.emptyState')}</p>
+          <p className="text-xs mt-1">{t('dokumente.emptyHint')}</p>
         </div>
       ) : view === 'grid' ? (
         /* ----------------------------------------------------------------- */
@@ -519,24 +529,12 @@ export default function Dokumente() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Dateiname
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Verfahren
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Typ
-                  </th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Groesse
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Hochgeladen am
-                  </th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Aktionen
-                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('dokumente.table.dateiname')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('dokumente.table.verfahren')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('dokumente.table.typ')}</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('dokumente.table.groesse')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('dokumente.table.hochgeladenAm')}</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -548,7 +546,7 @@ export default function Dokumente() {
                         <div className="flex items-center gap-2">
                           <Icon className="w-4 h-4 text-gray-400 flex-shrink-0" />
                           <span className="text-gray-900 font-medium truncate max-w-[250px]">
-                            {dok.dateiname || dok.originaldateiname || 'Unbenannt'}
+                            {dok.dateiname || dok.originaldateiname || t('dokumente.unnamed')}
                           </span>
                         </div>
                       </td>
@@ -560,7 +558,7 @@ export default function Dokumente() {
                       <td className="px-4 py-3">
                         {dok.typ ? (
                           <Badge variant="default">
-                            {DOK_TYPEN.find((t) => t.value === dok.typ)?.label || dok.typ}
+                            {(() => { const it = DOK_TYPE_KEYS.find((x) => x.value === dok.typ); return it ? t(it.labelKey) : dok.typ; })()}
                           </Badge>
                         ) : (
                           <span className="text-gray-400">---</span>
@@ -579,14 +577,14 @@ export default function Dokumente() {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#185FA5] transition-colors"
-                            title="Herunterladen"
+                            title={t('common.download')}
                           >
                             <Download className="w-4 h-4" />
                           </a>
                           <button
                             onClick={() => handleDelete(dok)}
                             className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-600 transition-colors"
-                            title="Loeschen"
+                            title={t('common.delete')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>

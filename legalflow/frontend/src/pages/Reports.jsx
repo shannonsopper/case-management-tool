@@ -9,6 +9,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 import {
   BarChart,
   Bar,
@@ -32,11 +33,10 @@ import { useApi } from '../hooks/useApi';
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value || 0);
+function useFormatCurrency() {
+  const { i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? 'en-GB' : 'de-DE';
+  return (value) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(value || 0);
 }
 
 const STATUS_COLORS = {
@@ -46,11 +46,11 @@ const STATUS_COLORS = {
   ausgesetzt: '#854F0B',
 };
 
-const STATUS_LABELS = {
-  laufend: 'Laufend',
-  erledigt: 'Erledigt',
-  ruhend: 'Ruhend',
-  ausgesetzt: 'Ausgesetzt',
+const STATUS_KEYS = {
+  laufend: 'status.laufend',
+  erledigt: 'status.erledigt',
+  ruhend: 'status.ruhend',
+  ausgesetzt: 'status.ausgesetzt',
 };
 
 const ERGEBNIS_COLORS = {
@@ -60,19 +60,19 @@ const ERGEBNIS_COLORS = {
   ruecknahme: '#5F5E5A',
 };
 
-const ERGEBNIS_LABELS = {
-  gewonnen: 'Gewonnen',
-  verloren: 'Verloren',
-  vergleich: 'Vergleich',
-  ruecknahme: 'Ruecknahme',
+const ERGEBNIS_KEYS = {
+  gewonnen: 'ergebnis.gewonnen',
+  verloren: 'ergebnis.verloren',
+  vergleich: 'ergebnis.vergleich',
+  ruecknahme: 'ergebnis.ruecknahme',
 };
 
 const TIME_FILTERS = [
-  { key: '7d', label: '7 Tage' },
-  { key: 'monat', label: 'Monat' },
-  { key: 'quartal', label: 'Quartal' },
-  { key: 'jahr', label: 'Jahr' },
-  { key: 'gesamt', label: 'Gesamt' },
+  { key: '7d', labelKey: 'reports.timeFilter.7d' },
+  { key: 'monat', labelKey: 'reports.timeFilter.monat' },
+  { key: 'quartal', labelKey: 'reports.timeFilter.quartal' },
+  { key: 'jahr', labelKey: 'reports.timeFilter.jahr' },
+  { key: 'gesamt', labelKey: 'reports.timeFilter.gesamt' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -113,6 +113,8 @@ function CustomTooltip({ active, payload, label }) {
 // ---------------------------------------------------------------------------
 
 export default function Reports() {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const [timeFilter, setTimeFilter] = useState('gesamt');
 
   // Data fetching
@@ -144,7 +146,7 @@ export default function Reports() {
     <div className="space-y-6">
       {/* Header & Time Filter */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <h1 className="text-xl font-bold text-gray-900">Reports & Statistiken</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t('reports.title')}</h1>
 
         <div className="flex bg-gray-100 rounded-lg p-0.5">
           {TIME_FILTERS.map((tf) => (
@@ -158,7 +160,7 @@ export default function Reports() {
                   : 'text-gray-500 hover:text-gray-700',
               )}
             >
-              {tf.label}
+              {t(tf.labelKey)}
             </button>
           ))}
         </div>
@@ -167,35 +169,35 @@ export default function Reports() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <KPICard
-          label="Gesamtverfahren"
+          label={t('reports.kpi.gesamtverfahren')}
           value={dashLoading ? '...' : dashboard?.gesamtverfahren ?? 0}
           icon={Briefcase}
           color="#185FA5"
           lightColor="#E6F1FB"
         />
         <KPICard
-          label="Laufende Verfahren"
+          label={t('reports.kpi.laufende')}
           value={dashLoading ? '...' : dashboard?.laufende_verfahren ?? 0}
           icon={Scale}
           color="#185FA5"
           lightColor="#E6F1FB"
         />
         <KPICard
-          label="Kritische Fristen"
+          label={t('reports.kpi.kritischeFristen')}
           value={dashLoading ? '...' : dashboard?.kritische_fristen ?? 0}
           icon={AlertTriangle}
           color="#A32D2D"
           lightColor="#FCEBEB"
         />
         <KPICard
-          label="Offene Aufgaben"
+          label={t('reports.kpi.offeneAufgaben')}
           value={dashLoading ? '...' : dashboard?.offene_aufgaben ?? 0}
           icon={CheckSquare}
           color="#854F0B"
           lightColor="#FAEEDA"
         />
         <KPICard
-          label="Gebuehrenvolumen"
+          label={t('reports.kpi.gebuehrenvolumen')}
           value={
             dashLoading
               ? '...'
@@ -210,14 +212,14 @@ export default function Reports() {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Verfahren nach Status (Donut) */}
-        <SectionCard title="Verfahren nach Status">
+        <SectionCard title={t('reports.sections.verfahrenStatus')}>
           {dashLoading ? (
             <div className="flex items-center justify-center h-[300px]">
               <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
             </div>
           ) : verfahrenNachStatus.length === 0 ? (
             <div className="flex items-center justify-center h-[300px] text-gray-400 text-sm">
-              Keine Daten verfuegbar
+              {t('common.noData')}
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
@@ -243,7 +245,7 @@ export default function Reports() {
                 <Legend
                   formatter={(value) => (
                     <span className="text-xs text-gray-600">
-                      {STATUS_LABELS[value] || value}
+                      {STATUS_KEYS[value] ? t(STATUS_KEYS[value]) : value}
                     </span>
                   )}
                 />
@@ -253,14 +255,14 @@ export default function Reports() {
         </SectionCard>
 
         {/* Verfahren nach Anwalt (Bar) */}
-        <SectionCard title="Verfahren nach Anwalt">
+        <SectionCard title={t('reports.sections.verfahrenAnwalt')}>
           {dashLoading ? (
             <div className="flex items-center justify-center h-[300px]">
               <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
             </div>
           ) : verfahrenNachAnwalt.length === 0 ? (
             <div className="flex items-center justify-center h-[300px] text-gray-400 text-sm">
-              Keine Daten verfuegbar
+              {t('common.noData')}
             </div>
           ) : (
             <ResponsiveContainer width="100%" height={300}>
@@ -285,7 +287,7 @@ export default function Reports() {
 
       {/* Ergebnis-Verteilung (Donut) - only show if data exists */}
       {ergebnisVerteilung.length > 0 && (
-        <SectionCard title="Ergebnis-Verteilung">
+        <SectionCard title={t('reports.sections.ergebnisVerteilung')}>
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
@@ -309,7 +311,7 @@ export default function Reports() {
               <Legend
                 formatter={(value) => (
                   <span className="text-xs text-gray-600">
-                    {ERGEBNIS_LABELS[value] || value}
+                    {ERGEBNIS_KEYS[value] ? t(ERGEBNIS_KEYS[value]) : value}
                   </span>
                 )}
               />
@@ -319,32 +321,24 @@ export default function Reports() {
       )}
 
       {/* Anwaltsauslastung Table */}
-      <SectionCard title="Anwaltsauslastung">
+      <SectionCard title={t('reports.sections.anwaltsauslastung')}>
         {auslLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
           </div>
         ) : auslastungList.length === 0 ? (
           <p className="text-sm text-gray-400 text-center py-8">
-            Keine Daten verfuegbar
+            {t('common.noData')}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Anwalt
-                  </th>
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide min-w-[200px]">
-                    Laufende Verfahren
-                  </th>
-                  <th className="text-center px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Offene Aufgaben
-                  </th>
-                  <th className="text-center px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Offene Fristen
-                  </th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.anwalt')}</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide min-w-[200px]">{t('reports.table.laufendeVerfahren')}</th>
+                  <th className="text-center px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.offeneAufgaben')}</th>
+                  <th className="text-center px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.offeneFristen')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -418,32 +412,24 @@ export default function Reports() {
       </SectionCard>
 
       {/* Anstehende Fristen Table */}
-      <SectionCard title="Anstehende Fristen">
+      <SectionCard title={t('reports.sections.anstehendeFristen')}>
         {fristenLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
           </div>
         ) : fristenList.length === 0 ? (
           <p className="text-sm text-gray-400 text-center py-8">
-            Keine anstehenden Fristen
+            {t('fristen.keineAnstehend')}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-200">
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Frist
-                  </th>
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Verfahren
-                  </th>
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Anwalt
-                  </th>
-                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Titel
-                  </th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.frist')}</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.verfahren')}</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.anwalt')}</th>
+                  <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('reports.table.titel')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

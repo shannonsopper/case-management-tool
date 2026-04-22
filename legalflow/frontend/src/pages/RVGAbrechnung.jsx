@@ -11,6 +11,7 @@ import {
   Info,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import { useApi, apiGet, apiPost } from '../hooks/useApi';
@@ -19,23 +20,22 @@ import { useApi, apiGet, apiPost } from '../hooks/useApi';
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat('de-DE', {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(value || 0);
+function useFormatCurrency() {
+  const { i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? 'en-GB' : 'de-DE';
+  return (value) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(value || 0);
 }
 
-const INSTANZ_LABELS = {
-  vorgerichtlich: 'Vorgerichtlich',
-  mahnverfahren: 'Mahnverfahren',
-  instanz1: '1. Instanz',
-  instanz2: '2. Instanz',
-  revision: 'Revision',
-  nzb: 'NZB',
-  beschwerde: 'Beschwerde',
-  zvollstreckung: 'Vollstreckung',
-  insolvenz: 'Insolvenz',
+const INSTANZ_KEYS = {
+  vorgerichtlich: 'instanz.vorgerichtlich',
+  mahnverfahren: 'instanz.mahnverfahren',
+  instanz1: 'instanz.instanz1',
+  instanz2: 'instanz.instanz2',
+  revision: 'instanz.revision',
+  nzb: 'instanz.nzb',
+  beschwerde: 'instanz.beschwerde',
+  zvollstreckung: 'instanz.zvollstreckung',
+  insolvenz: 'instanz.insolvenz',
 };
 
 const COMMON_VV_POSITIONS = [
@@ -55,13 +55,14 @@ const COMMON_VV_POSITIONS = [
 // ---------------------------------------------------------------------------
 
 function CaseSelector({ selectedId, onSelect }) {
+  const { t } = useTranslation();
   const { data: verfahren, loading } = useApi('/api/verfahren');
   const list = Array.isArray(verfahren) ? verfahren : [];
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4">
       <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-        Verfahren auswaehlen
+        {t('rvg.selectCase')}
       </label>
       <select
         value={selectedId || ''}
@@ -70,7 +71,7 @@ function CaseSelector({ selectedId, onSelect }) {
         disabled={loading}
       >
         <option value="">
-          {loading ? 'Laden...' : '-- Verfahren waehlen --'}
+          {loading ? t('common.loading') : t('verfahren.select')}
         </option>
         {list.map((v) => (
           <option key={v.id} value={v.id}>
@@ -87,23 +88,25 @@ function CaseSelector({ selectedId, onSelect }) {
 // ---------------------------------------------------------------------------
 
 function CaseInfoBar({ verfahren }) {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   if (!verfahren) return null;
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-4 flex flex-wrap gap-6">
       <div>
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Az. Intern</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">{t('rvg.details.azIntern')}</p>
         <p className="text-sm font-mono font-bold text-gray-900">{verfahren.az_intern}</p>
       </div>
       <div>
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Mandant</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">{t('rvg.details.mandant')}</p>
         <p className="text-sm font-medium text-gray-900">{verfahren.mandant_name || '---'}</p>
       </div>
       <div>
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Gegner</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">{t('rvg.details.gegner')}</p>
         <p className="text-sm font-medium text-gray-900">{verfahren.gegner_name || '---'}</p>
       </div>
       <div>
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">Streitwert</p>
+        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide">{t('rvg.details.streitwert')}</p>
         <p className="text-sm font-semibold text-gray-900">{formatCurrency(verfahren.streitwert)}</p>
       </div>
     </div>
@@ -115,6 +118,8 @@ function CaseInfoBar({ verfahren }) {
 // ---------------------------------------------------------------------------
 
 function InstanzSidebar({ verfahrenId, selectedInstanzId, onSelect }) {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const { data: instanzen, loading } = useApi(
     verfahrenId ? `/api/instanzen/${verfahrenId}` : null,
   );
@@ -123,7 +128,7 @@ function InstanzSidebar({ verfahrenId, selectedInstanzId, onSelect }) {
   return (
     <div className="w-[200px] flex-shrink-0 space-y-2">
       <h3 className="text-xs font-medium text-gray-400 uppercase tracking-wide px-1">
-        Instanzen
+        {t('instanz.label')}
       </h3>
 
       {loading ? (
@@ -131,7 +136,7 @@ function InstanzSidebar({ verfahrenId, selectedInstanzId, onSelect }) {
           <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
         </div>
       ) : list.length === 0 ? (
-        <p className="text-xs text-gray-400 px-1">Keine Instanzen</p>
+        <p className="text-xs text-gray-400 px-1">{t('instanz.keineInstanzen')}</p>
       ) : (
         list.map((inst) => (
           <button
@@ -145,7 +150,7 @@ function InstanzSidebar({ verfahrenId, selectedInstanzId, onSelect }) {
             )}
           >
             <p className="font-medium text-xs">
-              {INSTANZ_LABELS[inst.typ] || inst.typ}
+              {INSTANZ_KEYS[inst.typ] ? t(INSTANZ_KEYS[inst.typ]) : inst.typ}
             </p>
             {inst.gesamtbetrag != null && (
               <p className="text-xs mt-0.5 opacity-75">
@@ -158,7 +163,7 @@ function InstanzSidebar({ verfahrenId, selectedInstanzId, onSelect }) {
 
       <button className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-dashed border-gray-300 text-xs text-gray-500 hover:border-[#185FA5] hover:text-[#185FA5] transition-colors mt-3">
         <Plus className="w-3.5 h-3.5" />
-        Berechnung erstellen
+        {t('rvg.createCalc')}
       </button>
     </div>
   );
@@ -169,6 +174,8 @@ function InstanzSidebar({ verfahrenId, selectedInstanzId, onSelect }) {
 // ---------------------------------------------------------------------------
 
 function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const { data: positionen, loading, refetch } = useApi(
     verfahrenId ? `/api/rvg/positionen/${verfahrenId}` : null,
   );
@@ -231,12 +238,12 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">VV-Nr.</th>
-                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Bezeichnung</th>
-                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Satz</th>
-                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Gebuehrenwert</th>
-                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Anrechnung</th>
-                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">Netto</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.vvNr')}</th>
+                <th className="text-left px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.bezeichnung')}</th>
+                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.satz')}</th>
+                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.gebuehrenwert')}</th>
+                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.anrechnung')}</th>
+                <th className="text-right px-4 py-2.5 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('rvg.table.netto')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -261,7 +268,7 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
               {list.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-gray-400 text-sm">
-                    Keine Positionen vorhanden
+                    {t('rvg.emptyPositionen')}
                   </td>
                 </tr>
               )}
@@ -273,33 +280,32 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
       {/* Add position form */}
       <form onSubmit={handleSubmit} className="bg-gray-50 rounded-lg border border-gray-200 p-4">
         <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">
-          Position hinzufuegen
+          {t('rvg.positionenAdd')}
         </h4>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div>
-            <label className="block text-xs text-gray-500 mb-1">VV-Nr.</label>
+            <label className="block text-xs text-gray-500 mb-1">{t('rvg.table.vvNr')}</label>
             <input
               type="text"
               value={form.vv_nr}
               onChange={(e) => setForm({ ...form, vv_nr: e.target.value })}
-              placeholder="z.B. 3100"
+              placeholder="3100"
               className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
               required
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Bezeichnung</label>
+            <label className="block text-xs text-gray-500 mb-1">{t('rvg.table.bezeichnung')}</label>
             <input
               type="text"
               value={form.bezeichnung}
               onChange={(e) => setForm({ ...form, bezeichnung: e.target.value })}
-              placeholder="z.B. Verfahrensgebuehr"
               className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5]"
               required
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Streitwert</label>
+            <label className="block text-xs text-gray-500 mb-1">{t('rvg.streitwert')}</label>
             <input
               type="number"
               value={form.streitwert}
@@ -310,7 +316,7 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
             />
           </div>
           <div>
-            <label className="block text-xs text-gray-500 mb-1">Satz</label>
+            <label className="block text-xs text-gray-500 mb-1">{t('rvg.table.satz')}</label>
             <div className="flex gap-2">
               <input
                 type="number"
@@ -326,7 +332,7 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
                 className="px-4 py-1.5 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors disabled:opacity-50 flex items-center gap-1.5"
               >
                 {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
-                Hinzufuegen
+                {t('common.add')}
               </button>
             </div>
           </div>
@@ -337,25 +343,25 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
       <div className="bg-gray-50 rounded-lg border border-gray-200 p-4">
         <div className="max-w-xs ml-auto space-y-1 font-mono text-sm">
           <div className="flex justify-between">
-            <span className="text-gray-600">Gebuehren:</span>
+            <span className="text-gray-600">{t('rvg.sums.gebuehren')}</span>
             <span className="text-gray-900 font-medium">{formatCurrency(gebuehren)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">Auslagen:</span>
+            <span className="text-gray-600">{t('rvg.sums.auslagen')}</span>
             <span className="text-gray-900 font-medium">{formatCurrency(auslagen)}</span>
           </div>
           <div className="border-t border-gray-300 my-2" />
           <div className="flex justify-between">
-            <span className="text-gray-600">Netto:</span>
+            <span className="text-gray-600">{t('rvg.sums.netto')}</span>
             <span className="text-gray-900 font-semibold">{formatCurrency(netto)}</span>
           </div>
           <div className="flex justify-between">
-            <span className="text-gray-600">19% USt:</span>
+            <span className="text-gray-600">{t('rvg.sums.ust19')}</span>
             <span className="text-gray-900 font-medium">{formatCurrency(ust)}</span>
           </div>
           <div className="border-t border-gray-300 my-2" />
           <div className="flex justify-between text-base">
-            <span className="text-gray-900 font-bold">Brutto:</span>
+            <span className="text-gray-900 font-bold">{t('rvg.sums.brutto')}</span>
             <span className="text-gray-900 font-bold">{formatCurrency(brutto)}</span>
           </div>
         </div>
@@ -369,6 +375,9 @@ function PositionenTab({ verfahrenId, caseStreitwert, onRefresh }) {
 // ---------------------------------------------------------------------------
 
 function RechnungTab({ verfahrenId }) {
+  const { t, i18n } = useTranslation();
+  const formatCurrency = useFormatCurrency();
+  const dateLocale = i18n.language?.startsWith('en') ? 'en-GB' : 'de-DE';
   const { data: rechnungen, loading, refetch } = useApi(
     verfahrenId ? `/api/rvg/rechnungen/${verfahrenId}` : null,
   );
@@ -390,7 +399,7 @@ function RechnungTab({ verfahrenId }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-medium text-gray-900">Rechnungen</h3>
+        <h3 className="text-sm font-medium text-gray-900">{t('rvg.rechnungen')}</h3>
         <button
           onClick={handleGenerate}
           disabled={generating}
@@ -401,7 +410,7 @@ function RechnungTab({ verfahrenId }) {
           ) : (
             <FileText className="w-4 h-4" />
           )}
-          Rechnung als PDF generieren
+          {t('rvg.generateRechnung')}
         </button>
       </div>
 
@@ -412,7 +421,7 @@ function RechnungTab({ verfahrenId }) {
       ) : list.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-12 text-gray-400">
           <FileText className="w-10 h-10 mb-2" />
-          <p className="text-sm">Noch keine Rechnungen generiert</p>
+          <p className="text-sm">{t('rvg.noRechnungen')}</p>
         </div>
       ) : (
         <div className="divide-y divide-gray-100">
@@ -425,11 +434,11 @@ function RechnungTab({ verfahrenId }) {
                 <FileText className="w-5 h-5 text-gray-400" />
                 <div>
                   <p className="text-sm font-medium text-gray-900">
-                    {r.rechnungsnummer || `Rechnung #${r.id}`}
+                    {r.rechnungsnummer || `${t('rvg.invoiceNr')} #${r.id}`}
                   </p>
                   <p className="text-xs text-gray-500">
                     {r.erstellt_am
-                      ? new Date(r.erstellt_am).toLocaleDateString('de-DE')
+                      ? new Date(r.erstellt_am).toLocaleDateString(dateLocale)
                       : '---'}
                     {r.betrag != null && ` - ${formatCurrency(r.betrag)}`}
                   </p>
@@ -442,7 +451,7 @@ function RechnungTab({ verfahrenId }) {
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-[#185FA5] hover:bg-[#E6F1FB] rounded-lg transition-colors"
               >
                 <Download className="w-4 h-4" />
-                Download
+                {t('common.download')}
               </a>
             </div>
           ))}
@@ -457,6 +466,8 @@ function RechnungTab({ verfahrenId }) {
 // ---------------------------------------------------------------------------
 
 function RightSidebar({ caseStreitwert }) {
+  const { t } = useTranslation();
+  const formatCurrency = useFormatCurrency();
   const [streitwert, setStreitwert] = useState(caseStreitwert || 0);
   const [pkh, setPkh] = useState(false);
 
@@ -474,7 +485,7 @@ function RightSidebar({ caseStreitwert }) {
       {/* Streitwert */}
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-          Streitwert
+          {t('rvg.streitwert')}
         </label>
         <div className="relative">
           <input
@@ -512,7 +523,7 @@ function RightSidebar({ caseStreitwert }) {
         </div>
         {pkh && (
           <p className="text-xs text-[#185FA5] mt-2">
-            Berechnung nach PKH-Tabelle aktiv
+            {t('rvg.pkhActive')}
           </p>
         )}
       </div>
@@ -520,7 +531,7 @@ function RightSidebar({ caseStreitwert }) {
       {/* Gebuehrenwert */}
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">
-          Gebuehrenwert fuer Streitwert
+          {t('rvg.gebuehrenwertLabel')}
         </h4>
         <p className="text-xl font-bold text-gray-900">
           {gebuehrenwert?.wert != null
@@ -530,7 +541,7 @@ function RightSidebar({ caseStreitwert }) {
               : '---'}
         </p>
         <p className="text-xs text-gray-400 mt-1">
-          1,0-Gebuehr nach RVG-Tabelle
+          {t('rvg.gebuehrenwertHint')}
         </p>
       </div>
 
@@ -538,7 +549,7 @@ function RightSidebar({ caseStreitwert }) {
       <div className="bg-white rounded-xl border border-gray-200 p-4">
         <h4 className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3 flex items-center gap-1.5">
           <Info className="w-3.5 h-3.5" />
-          Haeufige VV-Positionen
+          {t('rvg.commonVV')}
         </h4>
         <div className="space-y-2">
           {COMMON_VV_POSITIONS.map((pos) => (
@@ -563,6 +574,7 @@ function RightSidebar({ caseStreitwert }) {
 // ---------------------------------------------------------------------------
 
 export default function RVGAbrechnung() {
+  const { t } = useTranslation();
   const [selectedVerfahrenId, setSelectedVerfahrenId] = useState(null);
   const [selectedInstanzId, setSelectedInstanzId] = useState(null);
   const [activeTab, setActiveTab] = useState('positionen');
@@ -580,8 +592,8 @@ export default function RVGAbrechnung() {
           <Calculator className="w-5 h-5 text-[#185FA5]" />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-gray-900">RVG-Abrechnung</h1>
-          <p className="text-sm text-gray-500">Gebuehrenberechnung nach dem Rechtsanwaltsverguetungsgesetz</p>
+          <h1 className="text-xl font-bold text-gray-900">{t('rvg.title')}</h1>
+          <p className="text-sm text-gray-500">{t('rvg.subtitle')}</p>
         </div>
       </div>
 
@@ -621,7 +633,7 @@ export default function RVGAbrechnung() {
                     : 'text-gray-500 hover:text-gray-700',
                 )}
               >
-                Positionen
+                {t('rvg.tabs.positionen')}
                 {activeTab === 'positionen' && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#185FA5]" />
                 )}
@@ -635,7 +647,7 @@ export default function RVGAbrechnung() {
                     : 'text-gray-500 hover:text-gray-700',
                 )}
               >
-                Rechnung
+                {t('rvg.tabs.rechnung')}
                 {activeTab === 'rechnung' && (
                   <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#185FA5]" />
                 )}
@@ -664,8 +676,8 @@ export default function RVGAbrechnung() {
       {!selectedVerfahrenId && (
         <div className="bg-white rounded-xl border border-gray-200 flex flex-col items-center justify-center py-20 text-gray-400">
           <Scale className="w-12 h-12 mb-3" />
-          <p className="text-sm font-medium">Verfahren auswaehlen</p>
-          <p className="text-xs mt-1">Waehlen Sie oben ein Verfahren aus, um die RVG-Abrechnung zu starten</p>
+          <p className="text-sm font-medium">{t('rvg.selectCase')}</p>
+          <p className="text-xs mt-1">{t('rvg.selectCaseHint')}</p>
         </div>
       )}
     </div>

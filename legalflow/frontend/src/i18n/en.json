@@ -1,0 +1,488 @@
+{
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "create": "Create",
+    "add": "Add",
+    "upload": "Upload",
+    "download": "Download",
+    "uploading": "Uploading...",
+    "sending": "Sending...",
+    "send": "Send",
+    "close": "Close",
+    "open": "Open",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "search": "Search",
+    "filter": "Filter",
+    "resetFilter": "Reset filters",
+    "yes": "Yes",
+    "no": "No",
+    "required": "*",
+    "optional": "(optional)",
+    "selectOption": "– Select –",
+    "back": "Back",
+    "backToList": "Back to list",
+    "loadError": "Error loading data",
+    "saveError": "Error saving",
+    "deleteError": "Error deleting",
+    "createError": "Error creating",
+    "uploadError": "Upload error",
+    "notFound": "Not found",
+    "empty": "---",
+    "all": "All",
+    "noData": "No data available",
+    "actions": "Actions",
+    "status": "Status",
+    "type": "Type",
+    "date": "Date",
+    "title": "Title",
+    "name": "Name",
+    "email": "Email",
+    "description": "Description",
+    "notes": "Notes",
+    "size": "Size",
+    "weitere": "more"
+  },
+  "language": {
+    "label": "Language",
+    "de": "German",
+    "en": "English",
+    "switchTo": "Switch to {{lang}}"
+  },
+  "nav": {
+    "verfahren": "Cases",
+    "kalender": "Calendar",
+    "aufgaben": "Tasks",
+    "dokumente": "Documents",
+    "rvg": "Billing",
+    "email": "Email",
+    "reports": "Reports",
+    "einstellungen": "Settings"
+  },
+  "status": {
+    "laufend": "Active",
+    "erledigt": "Done",
+    "ruhend": "Dormant",
+    "ausgesetzt": "Suspended",
+    "offen": "Open",
+    "in_bearbeitung": "In Progress",
+    "warten_gericht": "Waiting for Court",
+    "zur_pruefung": "For Review",
+    "allStatus": "All Statuses"
+  },
+  "priority": {
+    "niedrig": "Low",
+    "normal": "Normal",
+    "hoch": "High",
+    "kritisch": "Critical",
+    "label": "Priority"
+  },
+  "instanz": {
+    "vorgerichtlich": "Pre-litigation",
+    "mahnverfahren": "Dunning Procedure",
+    "instanz1": "1st Instance",
+    "instanz2": "2nd Instance",
+    "revision": "Revision",
+    "nzb": "NZB",
+    "nzbLong": "Non-admission Appeal",
+    "ev": "Interim Injunction",
+    "beschwerde": "Appeal",
+    "zvollstreckung": "Enforcement",
+    "zvollstreckungLong": "Compulsory Enforcement",
+    "insolvenz": "Insolvency",
+    "noInstanzen": "No instances available",
+    "keineInstanzen": "No instances",
+    "label": "Instances",
+    "newInstanz": "New Instance"
+  },
+  "ergebnis": {
+    "gewonnen": "Won",
+    "verloren": "Lost",
+    "vergleich": "Settlement",
+    "ruecknahme": "Withdrawn"
+  },
+  "verfahren": {
+    "title": "Cases",
+    "titleSingular": "Case",
+    "newVerfahren": "New Case",
+    "createNew": "Create New Case",
+    "kpi": {
+      "laufende": "Active Cases",
+      "kritischeFristen": "Critical Deadlines",
+      "termineHeute": "Today's Appointments",
+      "gebuehrenvolumen": "Fee Volume"
+    },
+    "searchPlaceholder": "Search by file no., client or opponent...",
+    "allAnwaelte": "All Attorneys",
+    "allVerfahren": "All Cases",
+    "table": {
+      "az": "File No.",
+      "mandant": "Client",
+      "gegner": "Opponent",
+      "instanz": "Instance",
+      "gericht": "Court",
+      "naechsteFrist": "Next Deadline",
+      "streitwert": "Amount in Dispute",
+      "anwalt": "Attorney",
+      "status": "Status"
+    },
+    "fields": {
+      "aktenzeichen": "File Number",
+      "aktenzeichenRequired": "File number is required",
+      "aktenzeichenExists": "File number already exists",
+      "mandant": "Client",
+      "gegner": "Opponent",
+      "anwalt": "Attorney",
+      "streitwert": "Amount in Dispute (€)",
+      "forderungsart": "Claim Type",
+      "beschreibung": "Description",
+      "beschreibungPlaceholder": "Brief description of the case...",
+      "status": "Status",
+      "prioritaet": "Priority",
+      "pkh": "Legal Aid (PKH)",
+      "raGegner": "Opposing Counsel:",
+      "instanzen": "Instances"
+    },
+    "forderungsarten": {
+      "Kaufpreisforderung": "Purchase Price Claim",
+      "Schadensersatz": "Damages",
+      "Mietforderung": "Rent Claim",
+      "Werkvertrag": "Service Contract",
+      "Versicherungsleistung": "Insurance Benefit",
+      "Darlehen": "Loan",
+      "Arbeitsrecht": "Employment Law",
+      "Sonstige": "Other"
+    },
+    "emptyState": "No cases found",
+    "loading": "Loading cases...",
+    "openDetails": "Open details",
+    "notFound": "Case not found",
+    "select": "-- Select case --",
+    "selectPrompt": "Select case"
+  },
+  "kalender": {
+    "title": "Calendar",
+    "previous": "Previous",
+    "next": "Next",
+    "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "loading": "Loading appointments...",
+    "noEntries": "No entries on this day",
+    "termine": "Appointments",
+    "fristen": "Deadlines",
+    "newTermin": "New Appointment"
+  },
+  "aufgaben": {
+    "title": "Tasks",
+    "newAufgabe": "New Task",
+    "createAufgabe": "Create Task",
+    "columns": {
+      "offen": "Open",
+      "in_bearbeitung": "In Progress",
+      "warten_gericht": "Waiting for Court",
+      "zur_pruefung": "For Review",
+      "erledigt": "Done"
+    },
+    "typen": {
+      "schriftsatz": "Pleading",
+      "frist": "Deadline",
+      "gericht": "Court",
+      "rvg": "Billing",
+      "pruefung": "Review",
+      "mandant": "Client",
+      "allgemein": "General",
+      "aufgabe": "Task",
+      "recherche": "Research",
+      "telefonat": "Phone Call"
+    },
+    "allTypes": "All Types",
+    "allAnwaelte": "All Attorneys",
+    "fields": {
+      "titel": "Title",
+      "titelPlaceholder": "Describe task...",
+      "beschreibung": "Description",
+      "beschreibungPlaceholder": "More details...",
+      "typ": "Type",
+      "prioritaet": "Priority",
+      "anwalt": "Attorney",
+      "noAnwalt": "-- No Attorney --",
+      "verfahrenId": "Case ID",
+      "verfahrenIdPlaceholder": "Optional: enter case ID",
+      "faelligAm": "Due Date"
+    },
+    "loading": "Loading tasks...",
+    "emptyState": "No tasks available"
+  },
+  "fristen": {
+    "title": "Deadlines",
+    "newFrist": "New Deadline",
+    "typen": {
+      "frist": "Deadline",
+      "vorfrist": "Pre-Deadline",
+      "wiedervorlage": "Follow-up",
+      "notfrist": "Critical Deadline"
+    },
+    "fields": {
+      "titel": "Title",
+      "typ": "Type",
+      "faelligAm": "Due Date"
+    },
+    "emptyState": "No deadlines available",
+    "count": "{{count}} deadlines",
+    "heute": "Today",
+    "morgen": "Tomorrow",
+    "tage": "{{count}} days",
+    "ueberfaellig": "{{count}} d. overdue",
+    "anstehende": "Upcoming Deadlines",
+    "keineAnstehend": "No upcoming deadlines"
+  },
+  "termine": {
+    "title": "Appointments",
+    "newTermin": "New Appointment",
+    "typen": {
+      "verhandlung": "Hearing",
+      "guetetermin": "Conciliation Meeting",
+      "verkuendung": "Announcement",
+      "besprechung": "Meeting",
+      "ortstermin": "On-site Meeting"
+    },
+    "fields": {
+      "titel": "Title",
+      "typ": "Type",
+      "datum": "Date",
+      "uhrzeit": "Time",
+      "datumUhrzeit": "Date / Time",
+      "ort": "Location"
+    },
+    "emptyState": "No appointments available",
+    "count": "{{count}} appointments"
+  },
+  "dokumente": {
+    "title": "Documents",
+    "upload": "Upload Document",
+    "gridView": "Grid View",
+    "listView": "List View",
+    "dropFiles": "Drag files here",
+    "orClickToBrowse": "or click to browse",
+    "uploadSuccess": "Upload successful!",
+    "selectType": "-- Select Type --",
+    "notesPlaceholder": "Optional notes...",
+    "documentType": "Document Type",
+    "unnamed": "Untitled",
+    "typen": {
+      "all": "All Types",
+      "klageschrift": "Complaint",
+      "schriftsatz": "Pleading",
+      "urteil": "Judgment",
+      "beschluss": "Order",
+      "gutachten": "Expert Opinion",
+      "vertrag": "Contract",
+      "korrespondenz": "Correspondence",
+      "vollmacht": "Power of Attorney",
+      "rechnung": "Invoice",
+      "sonstiges": "Other"
+    },
+    "table": {
+      "dateiname": "File Name",
+      "verfahren": "Case",
+      "typ": "Type",
+      "groesse": "Size",
+      "hochgeladenAm": "Uploaded on",
+      "hochgeladen": "Uploaded"
+    },
+    "loading": "Loading documents...",
+    "emptyState": "No documents found",
+    "emptyHint": "Upload a document to get started",
+    "deleteConfirm": "Really delete document \"{{name}}\"?",
+    "noDocs": "No documents available",
+    "count": "{{count}} documents"
+  },
+  "rvg": {
+    "title": "RVG Billing",
+    "subtitle": "Fee calculation under the German Attorney Compensation Act",
+    "tabs": {
+      "positionen": "Line Items",
+      "rechnung": "Invoice"
+    },
+    "selectCase": "Select case",
+    "selectCaseHint": "Select a case above to start RVG billing",
+    "table": {
+      "vvNr": "VV No.",
+      "bezeichnung": "Description",
+      "satz": "Rate",
+      "gebuehrenwert": "Fee Basis",
+      "anrechnung": "Credit",
+      "netto": "Net"
+    },
+    "sums": {
+      "gebuehren": "Fees:",
+      "auslagen": "Expenses:",
+      "netto": "Net:",
+      "ust": "VAT (19%)",
+      "ust19": "19% VAT:",
+      "brutto": "Gross:"
+    },
+    "positionenAdd": "Add line item",
+    "emptyPositionen": "No line items available",
+    "emptyRvgPositionen": "No RVG line items available",
+    "openRvg": "Open RVG billing",
+    "rechnungen": "Invoices",
+    "generateRechnung": "Generate invoice as PDF",
+    "noRechnungen": "No invoices generated yet",
+    "invoiceNr": "Invoice",
+    "createCalc": "Create calculation",
+    "streitwert": "Amount in Dispute",
+    "pkhActive": "Calculation per legal aid table active",
+    "gebuehrenwertLabel": "Fee basis for dispute amount",
+    "gebuehrenwertHint": "1.0 fee per RVG table",
+    "commonVV": "Common VV Positions",
+    "details": {
+      "azIntern": "File No. (Internal)",
+      "mandant": "Client",
+      "gegner": "Opponent",
+      "streitwert": "Amount in Dispute"
+    }
+  },
+  "reports": {
+    "title": "Reports & Statistics",
+    "kpi": {
+      "gesamtverfahren": "Total Cases",
+      "laufende": "Active Cases",
+      "kritischeFristen": "Critical Deadlines",
+      "offeneAufgaben": "Open Tasks",
+      "gebuehrenvolumen": "Fee Volume"
+    },
+    "sections": {
+      "verfahrenStatus": "Cases by Status",
+      "verfahrenAnwalt": "Cases by Attorney",
+      "ergebnisVerteilung": "Outcome Distribution",
+      "anwaltsauslastung": "Attorney Workload",
+      "anstehendeFristen": "Upcoming Deadlines"
+    },
+    "table": {
+      "anwalt": "Attorney",
+      "laufendeVerfahren": "Active Cases",
+      "offeneAufgaben": "Open Tasks",
+      "offeneFristen": "Open Deadlines",
+      "frist": "Deadline",
+      "verfahren": "Case",
+      "titel": "Title"
+    },
+    "timeFilter": {
+      "7d": "7 Days",
+      "monat": "Month",
+      "quartal": "Quarter",
+      "jahr": "Year",
+      "gesamt": "All Time"
+    }
+  },
+  "email": {
+    "title": "Email Center",
+    "tabs": {
+      "verlauf": "Email History",
+      "regeln": "Notification Rules",
+      "senden": "Send Email"
+    },
+    "table": {
+      "datum": "Date",
+      "empfaenger": "Recipient",
+      "betreff": "Subject",
+      "typ": "Type",
+      "status": "Status"
+    },
+    "fields": {
+      "empfaenger": "Recipient",
+      "empfaengerPlaceholder": "recipient@example.com",
+      "betreff": "Subject",
+      "betreffPlaceholder": "Email subject",
+      "verfahren": "Case (optional)",
+      "noVerfahren": "No case assigned",
+      "nachricht": "Message",
+      "nachrichtPlaceholder": "Your message...",
+      "uhrzeit": "Time:"
+    },
+    "sendSuccess": "Email was sent successfully.",
+    "sendError": "Error sending",
+    "loading": "Loading emails...",
+    "loadingRules": "Loading rules...",
+    "emptyState": "No emails found",
+    "emptyRules": "No notification rules available",
+    "detailCount": "{{count}} emails",
+    "standard": "Standard"
+  },
+  "einstellungen": {
+    "title": "Settings",
+    "tabs": {
+      "anwaelte": "Attorneys",
+      "smtp": "SMTP Configuration",
+      "system": "System"
+    },
+    "anwaelte": {
+      "newAnwalt": "New Attorney",
+      "createAnwalt": "Add New Attorney",
+      "editAnwalt": "Edit Attorney",
+      "registered": "{{count}} attorneys registered",
+      "registeredSingular": "{{count}} attorney registered",
+      "loading": "Loading attorneys...",
+      "emptyState": "No attorneys available",
+      "fields": {
+        "name": "Name",
+        "namePlaceholder": "John Doe",
+        "kuerzel": "Initials",
+        "kuerzelPlaceholder": "JD",
+        "email": "Email",
+        "emailPlaceholder": "attorney@firm.com",
+        "rolle": "Role",
+        "farbe": "Color"
+      },
+      "rollen": {
+        "anwalt": "Attorney",
+        "partner": "Partner",
+        "admin": "Admin",
+        "sekretariat": "Secretary"
+      }
+    },
+    "smtp": {
+      "infoBanner": "SMTP settings are configured via the .env file. The values here are for overview and testing the connection.",
+      "host": "SMTP Host",
+      "hostPlaceholder": "smtp.example.com",
+      "port": "SMTP Port",
+      "username": "Username",
+      "usernamePlaceholder": "mail@firm.com",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "sender": "Sender Address",
+      "senderPlaceholder": "firm@legalflow.com",
+      "testConnection": "Test connection",
+      "connectionSuccess": "Connection established successfully.",
+      "connectionFail": "Connection test failed",
+      "saveSuccess": "Settings saved. Please restart the server for the changes to take effect."
+    },
+    "system": {
+      "info": "System Information",
+      "stats": "Statistics",
+      "loadingStats": "Loading statistics...",
+      "labels": {
+        "appName": "App Name",
+        "version": "Version",
+        "database": "Database",
+        "backendPort": "Backend Port",
+        "runtime": "Runtime",
+        "gesamtverfahren": "Total Cases",
+        "laufende": "Active Cases",
+        "offeneAufgaben": "Open Tasks",
+        "kritischeFristen": "Critical Deadlines"
+      }
+    }
+  },
+  "tabs": {
+    "fristen": "Deadlines",
+    "termine": "Appointments",
+    "aufgaben": "Tasks",
+    "dokumente": "Documents",
+    "rvg": "Billing",
+    "email": "Email"
+  }
+}

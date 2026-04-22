@@ -13,7 +13,8 @@ import {
   isToday,
   parseISO,
 } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enGB } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 import {
   ChevronLeft,
   ChevronRight,
@@ -35,8 +36,6 @@ import { useApi } from '../hooks/useApi';
 // Helpers
 // ---------------------------------------------------------------------------
 
-const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-
 function getDaysUntil(dateStr) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -57,6 +56,8 @@ function fristPillColor(dateStr) {
 // ---------------------------------------------------------------------------
 
 function DayDetailPanel({ day, termine, fristen, onClose }) {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? enGB : de;
   if (!day) return null;
 
   const dayTermine = termine.filter((t) =>
@@ -71,7 +72,7 @@ function DayDetailPanel({ day, termine, fristen, onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">
         <h3 className="font-semibold text-sm text-gray-900">
-          {format(day, 'EEEE, d. MMMM yyyy', { locale: de })}
+          {format(day, 'EEEE, d. MMMM yyyy', { locale })}
         </h3>
         <button
           onClick={onClose}
@@ -85,7 +86,7 @@ function DayDetailPanel({ day, termine, fristen, onClose }) {
       <div className="p-4 space-y-4">
         {dayTermine.length === 0 && dayFristen.length === 0 && (
           <p className="text-sm text-gray-400 text-center py-8">
-            Keine Eintraege an diesem Tag
+            {t('kalender.noEntries')}
           </p>
         )}
 
@@ -93,7 +94,7 @@ function DayDetailPanel({ day, termine, fristen, onClose }) {
         {dayTermine.length > 0 && (
           <div>
             <h4 className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">
-              Termine
+              {t('kalender.termine')}
             </h4>
             <div className="space-y-2">
               {dayTermine.map((t) => (
@@ -134,7 +135,7 @@ function DayDetailPanel({ day, termine, fristen, onClose }) {
         {dayFristen.length > 0 && (
           <div>
             <h4 className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">
-              Fristen
+              {t('kalender.fristen')}
             </h4>
             <div className="space-y-2">
               {dayFristen.map((f) => (
@@ -158,7 +159,7 @@ function DayDetailPanel({ day, termine, fristen, onClose }) {
         {/* New Termin button */}
         <button className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors">
           <Plus className="w-4 h-4" />
-          Neuer Termin
+          {t('kalender.newTermin')}
         </button>
       </div>
     </div>
@@ -170,6 +171,9 @@ function DayDetailPanel({ day, termine, fristen, onClose }) {
 // ---------------------------------------------------------------------------
 
 export default function Kalender() {
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? enGB : de;
+  const WEEKDAYS = t('kalender.weekdays', { returnObjects: true }) || ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const [currentMonth, setCurrentMonth] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState(null);
 
@@ -234,13 +238,13 @@ export default function Kalender() {
           className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          Vorheriger
+          {t('kalender.previous')}
         </button>
 
         <div className="flex items-center gap-2">
           <Calendar className="w-5 h-5 text-[#185FA5]" />
           <h1 className="text-lg font-bold text-gray-900">
-            {format(currentMonth, 'MMMM yyyy', { locale: de })}
+            {format(currentMonth, 'MMMM yyyy', { locale })}
           </h1>
         </div>
 
@@ -248,7 +252,7 @@ export default function Kalender() {
           onClick={() => setCurrentMonth((m) => addMonths(m, 1))}
           className="flex items-center gap-1 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
         >
-          Naechster
+          {t('kalender.next')}
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
@@ -262,7 +266,7 @@ export default function Kalender() {
           {loading && (
             <div className="flex items-center justify-center py-4 text-gray-400">
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              <span className="text-sm">Termine werden geladen...</span>
+              <span className="text-sm">{t('kalender.loading')}</span>
             </div>
           )}
 
@@ -353,7 +357,7 @@ export default function Kalender() {
                     ))}
                     {hiddenCount > 0 && (
                       <div className="text-[10px] text-gray-400 px-1.5 font-medium">
-                        +{hiddenCount} weitere
+                        +{hiddenCount} {t('common.weitere')}
                       </div>
                     )}
                   </div>

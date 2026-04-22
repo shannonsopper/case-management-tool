@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import AnwaltAvatar from '../components/AnwaltAvatar';
@@ -22,16 +23,16 @@ import { useApi, apiPost, apiPut, apiDelete } from '../hooks/useApi';
 // ---------------------------------------------------------------------------
 
 const TABS = [
-  { key: 'anwaelte', label: 'Anwaelte', icon: Users },
-  { key: 'smtp', label: 'SMTP-Konfiguration', icon: Server },
-  { key: 'system', label: 'System', icon: Info },
+  { key: 'anwaelte', labelKey: 'einstellungen.tabs.anwaelte', icon: Users },
+  { key: 'smtp', labelKey: 'einstellungen.tabs.smtp', icon: Server },
+  { key: 'system', labelKey: 'einstellungen.tabs.system', icon: Info },
 ];
 
 const ROLLEN = [
-  { value: 'anwalt', label: 'Anwalt' },
-  { value: 'partner', label: 'Partner' },
-  { value: 'admin', label: 'Admin' },
-  { value: 'sekretariat', label: 'Sekretariat' },
+  { value: 'anwalt', labelKey: 'einstellungen.anwaelte.rollen.anwalt' },
+  { value: 'partner', labelKey: 'einstellungen.anwaelte.rollen.partner' },
+  { value: 'admin', labelKey: 'einstellungen.anwaelte.rollen.admin' },
+  { value: 'sekretariat', labelKey: 'einstellungen.anwaelte.rollen.sekretariat' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -47,6 +48,7 @@ const EMPTY_ANWALT = {
 };
 
 function AnwaelteTab() {
+  const { t } = useTranslation();
   const { data: anwaelte, loading, error, refetch } = useApi('/api/anwaelte');
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
@@ -103,7 +105,7 @@ function AnwaelteTab() {
       cancelForm();
       refetch();
     } catch (err) {
-      setFormError(`Fehler beim Speichern: ${err.message}`);
+      setFormError(`${t('common.saveError')}: ${err.message}`);
     } finally {
       setSaving(false);
     }
@@ -125,7 +127,7 @@ function AnwaelteTab() {
       <div className="bg-white rounded-xl border border-gray-200 flex items-center justify-center py-16">
         <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
         <span className="ml-2 text-sm text-gray-500">
-          Anwaelte werden geladen...
+          {t('einstellungen.anwaelte.loading')}
         </span>
       </div>
     );
@@ -135,12 +137,12 @@ function AnwaelteTab() {
     return (
       <div className="bg-white rounded-xl border border-gray-200 flex items-center justify-center py-16 text-red-600">
         <AlertCircle className="w-5 h-5 mr-2" />
-        <span className="text-sm">Fehler beim Laden: {error}</span>
+        <span className="text-sm">{t('common.loadError')}: {error}</span>
         <button
           onClick={refetch}
           className="ml-3 text-sm underline hover:no-underline"
         >
-          Erneut versuchen
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -151,14 +153,14 @@ function AnwaelteTab() {
       {/* Header with add button */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-gray-500">
-          {list.length} {list.length === 1 ? 'Anwalt' : 'Anwaelte'} registriert
+          {list.length === 1 ? t('einstellungen.anwaelte.registeredSingular', { count: list.length }) : t('einstellungen.anwaelte.registered', { count: list.length })}
         </p>
         <button
           onClick={openNewForm}
           className="flex items-center gap-2 px-4 py-2 bg-[#185FA5] text-white text-sm font-medium rounded-lg hover:bg-[#14518d] transition-colors"
         >
           <Plus className="w-4 h-4" />
-          Neuer Anwalt
+          {t('einstellungen.anwaelte.newAnwalt')}
         </button>
       </div>
 
@@ -167,7 +169,7 @@ function AnwaelteTab() {
         <div className="bg-white rounded-xl border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-5">
             <h3 className="text-sm font-semibold text-gray-900">
-              {editId ? 'Anwalt bearbeiten' : 'Neuen Anwalt anlegen'}
+              {editId ? t('einstellungen.anwaelte.editAnwalt') : t('einstellungen.anwaelte.createAnwalt')}
             </h3>
             <button
               onClick={cancelForm}
@@ -182,14 +184,14 @@ function AnwaelteTab() {
               {/* Name */}
               <div className="col-span-2 sm:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Name *
+                  {t('einstellungen.anwaelte.fields.name')} *
                 </label>
                 <input
                   type="text"
                   required
                   value={form.name}
                   onChange={(e) => updateField('name', e.target.value)}
-                  placeholder="Max Mustermann"
+                  placeholder={t('einstellungen.anwaelte.fields.namePlaceholder')}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
                 />
               </div>
@@ -197,7 +199,7 @@ function AnwaelteTab() {
               {/* Kuerzel */}
               <div className="col-span-2 sm:col-span-1">
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Kuerzel *
+                  {t('einstellungen.anwaelte.fields.kuerzel')} *
                 </label>
                 <input
                   type="text"
@@ -207,7 +209,7 @@ function AnwaelteTab() {
                   onChange={(e) =>
                     updateField('kuerzel', e.target.value.toUpperCase())
                   }
-                  placeholder="MM"
+                  placeholder={t('einstellungen.anwaelte.fields.kuerzelPlaceholder')}
                   className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors uppercase"
                 />
               </div>
@@ -216,14 +218,14 @@ function AnwaelteTab() {
             {/* E-Mail */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                E-Mail *
+                {t('einstellungen.anwaelte.fields.email')} *
               </label>
               <input
                 type="email"
                 required
                 value={form.email}
                 onChange={(e) => updateField('email', e.target.value)}
-                placeholder="anwalt@kanzlei.de"
+                placeholder={t('einstellungen.anwaelte.fields.emailPlaceholder')}
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
               />
             </div>
@@ -232,7 +234,7 @@ function AnwaelteTab() {
               {/* Rolle */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Rolle
+                  {t('einstellungen.anwaelte.fields.rolle')}
                 </label>
                 <select
                   value={form.rolle}
@@ -241,7 +243,7 @@ function AnwaelteTab() {
                 >
                   {ROLLEN.map((r) => (
                     <option key={r.value} value={r.value}>
-                      {r.label}
+                      {t(r.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -250,7 +252,7 @@ function AnwaelteTab() {
               {/* Farbe */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  Farbe
+                  {t('einstellungen.anwaelte.fields.farbe')}
                 </label>
                 <div className="flex items-center gap-3">
                   <input
@@ -287,14 +289,14 @@ function AnwaelteTab() {
                 )}
               >
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-                {editId ? 'Speichern' : 'Anlegen'}
+                {editId ? t('common.save') : t('common.create')}
               </button>
               <button
                 type="button"
                 onClick={cancelForm}
                 className="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors"
               >
-                Abbrechen
+                {t('common.cancel')}
               </button>
             </div>
           </form>
@@ -305,7 +307,7 @@ function AnwaelteTab() {
       {list.length === 0 && !showForm ? (
         <div className="bg-white rounded-xl border border-gray-200 flex flex-col items-center justify-center py-16 text-gray-400">
           <Users className="w-10 h-10 mb-2" />
-          <p className="text-sm">Keine Anwaelte vorhanden</p>
+          <p className="text-sm">{t('einstellungen.anwaelte.emptyState')}</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
@@ -313,24 +315,12 @@ function AnwaelteTab() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Anwalt
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Kuerzel
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    E-Mail
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Rolle
-                  </th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Farbe
-                  </th>
-                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                    Aktionen
-                  </th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('verfahren.table.anwalt')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('einstellungen.anwaelte.fields.kuerzel')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('einstellungen.anwaelte.fields.email')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('einstellungen.anwaelte.fields.rolle')}</th>
+                  <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('einstellungen.anwaelte.fields.farbe')}</th>
+                  <th className="text-right px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('common.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -362,9 +352,7 @@ function AnwaelteTab() {
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={anwalt.rolle?.toLowerCase() || 'default'}>
-                        {ROLLEN.find((r) => r.value === anwalt.rolle)?.label ||
-                          anwalt.rolle ||
-                          '---'}
+                        {(() => { const r = ROLLEN.find((x) => x.value === anwalt.rolle); return r ? t(r.labelKey) : (anwalt.rolle || '---'); })()}
                       </Badge>
                     </td>
                     <td className="px-4 py-3">
@@ -383,7 +371,7 @@ function AnwaelteTab() {
                         <button
                           onClick={() => openEditForm(anwalt)}
                           className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-[#185FA5] transition-colors"
-                          title="Bearbeiten"
+                          title={t('common.edit')}
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -394,20 +382,20 @@ function AnwaelteTab() {
                               onClick={() => handleDelete(anwalt.id)}
                               className="px-2 py-1 text-xs font-medium text-white bg-red-600 rounded hover:bg-red-700 transition-colors"
                             >
-                              Ja
+                              {t('common.yes')}
                             </button>
                             <button
                               onClick={() => setDeleteConfirm(null)}
                               className="px-2 py-1 text-xs font-medium text-gray-600 bg-gray-100 rounded hover:bg-gray-200 transition-colors"
                             >
-                              Nein
+                              {t('common.no')}
                             </button>
                           </div>
                         ) : (
                           <button
                             onClick={() => setDeleteConfirm(anwalt.id)}
                             className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-red-600 transition-colors"
-                            title="Loeschen"
+                            title={t('common.delete')}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -430,6 +418,7 @@ function AnwaelteTab() {
 // ---------------------------------------------------------------------------
 
 function SmtpTab() {
+  const { t } = useTranslation();
   const [form, setForm] = useState({
     host: '',
     port: '587',
@@ -460,12 +449,12 @@ function SmtpTab() {
       });
       setResult({
         type: 'success',
-        message: 'Verbindung erfolgreich hergestellt.',
+        message: t('einstellungen.smtp.connectionSuccess'),
       });
     } catch (err) {
       setResult({
         type: 'error',
-        message: `Verbindungstest fehlgeschlagen: ${err.message}`,
+        message: `${t('einstellungen.smtp.connectionFail')}: ${err.message}`,
       });
     } finally {
       setTesting(false);
@@ -480,8 +469,7 @@ function SmtpTab() {
       setSaving(false);
       setResult({
         type: 'success',
-        message:
-          'Einstellungen wurden gespeichert. Bitte starten Sie den Server neu, damit die Aenderungen wirksam werden.',
+        message: t('einstellungen.smtp.saveSuccess'),
       });
     }, 500);
   }
@@ -491,32 +479,25 @@ function SmtpTab() {
       {/* Info Banner */}
       <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-[#E6F1FB] text-[#185FA5] text-sm mb-6">
         <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
-        <span>
-          SMTP-Einstellungen werden ueber die .env Datei konfiguriert.
-          Die Werte hier dienen zur Uebersicht und zum Testen der Verbindung.
-        </span>
+        <span>{t('einstellungen.smtp.infoBanner')}</span>
       </div>
 
       <form onSubmit={handleSave} className="space-y-5 max-w-lg">
         {/* Host */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            SMTP Host
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('einstellungen.smtp.host')}</label>
           <input
             type="text"
             value={form.host}
             onChange={(e) => updateField('host', e.target.value)}
-            placeholder="smtp.example.com"
+            placeholder={t('einstellungen.smtp.hostPlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           />
         </div>
 
         {/* Port */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            SMTP Port
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('einstellungen.smtp.port')}</label>
           <input
             type="number"
             value={form.port}
@@ -528,42 +509,36 @@ function SmtpTab() {
 
         {/* Benutzername */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Benutzername
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('einstellungen.smtp.username')}</label>
           <input
             type="text"
             value={form.benutzername}
             onChange={(e) => updateField('benutzername', e.target.value)}
-            placeholder="mail@kanzlei.de"
+            placeholder={t('einstellungen.smtp.usernamePlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           />
         </div>
 
         {/* Passwort */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Passwort
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('einstellungen.smtp.password')}</label>
           <input
             type="password"
             value={form.passwort}
             onChange={(e) => updateField('passwort', e.target.value)}
-            placeholder="Passwort eingeben"
+            placeholder={t('einstellungen.smtp.passwordPlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           />
         </div>
 
         {/* Absender */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Absender-Adresse
-          </label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">{t('einstellungen.smtp.sender')}</label>
           <input
             type="email"
             value={form.absender}
             onChange={(e) => updateField('absender', e.target.value)}
-            placeholder="kanzlei@legalflow.de"
+            placeholder={t('einstellungen.smtp.senderPlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           />
         </div>
@@ -601,7 +576,7 @@ function SmtpTab() {
             )}
           >
             {testing && <Loader2 className="w-4 h-4 animate-spin" />}
-            Verbindung testen
+            {t('einstellungen.smtp.testConnection')}
           </button>
           <button
             type="submit"
@@ -614,7 +589,7 @@ function SmtpTab() {
             )}
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-            Speichern
+            {t('common.save')}
           </button>
         </div>
       </form>
@@ -627,33 +602,22 @@ function SmtpTab() {
 // ---------------------------------------------------------------------------
 
 function SystemTab() {
+  const { t } = useTranslation();
   const { data: dashboard, loading, error } = useApi('/api/reports/dashboard');
 
   const systemInfo = [
-    { label: 'App-Name', value: 'LegalFlow CMS' },
-    { label: 'Version', value: '1.0.0' },
-    { label: 'Datenbank', value: 'SQLite (legalflow.db)' },
-    { label: 'Backend-Port', value: '3001' },
-    { label: 'Runtime', value: 'Node.js' },
+    { label: t('einstellungen.system.labels.appName'), value: 'LegalFlow CMS' },
+    { label: t('einstellungen.system.labels.version'), value: '1.0.0' },
+    { label: t('einstellungen.system.labels.database'), value: 'SQLite (legalflow.db)' },
+    { label: t('einstellungen.system.labels.backendPort'), value: '3001' },
+    { label: t('einstellungen.system.labels.runtime'), value: 'Node.js' },
   ];
 
   const stats = [
-    {
-      label: 'Gesamtverfahren',
-      value: dashboard?.gesamtverfahren ?? '---',
-    },
-    {
-      label: 'Laufende Verfahren',
-      value: dashboard?.laufende_verfahren ?? '---',
-    },
-    {
-      label: 'Offene Aufgaben',
-      value: dashboard?.offene_aufgaben ?? '---',
-    },
-    {
-      label: 'Kritische Fristen',
-      value: dashboard?.kritische_fristen ?? '---',
-    },
+    { label: t('einstellungen.system.labels.gesamtverfahren'), value: dashboard?.gesamtverfahren ?? '---' },
+    { label: t('einstellungen.system.labels.laufende'), value: dashboard?.laufende_verfahren ?? '---' },
+    { label: t('einstellungen.system.labels.offeneAufgaben'), value: dashboard?.offene_aufgaben ?? '---' },
+    { label: t('einstellungen.system.labels.kritischeFristen'), value: dashboard?.kritische_fristen ?? '---' },
   ];
 
   return (
@@ -661,7 +625,7 @@ function SystemTab() {
       {/* System Information */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <h3 className="text-sm font-semibold text-gray-900 mb-4">
-          Systeminformationen
+          {t('einstellungen.system.info')}
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {systemInfo.map((item) => (
@@ -681,20 +645,20 @@ function SystemTab() {
       {/* Statistics */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <h3 className="text-sm font-semibold text-gray-900 mb-4">
-          Statistiken
+          {t('einstellungen.system.stats')}
         </h3>
 
         {loading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
             <span className="ml-2 text-sm text-gray-500">
-              Statistiken werden geladen...
+              {t('einstellungen.system.loadingStats')}
             </span>
           </div>
         ) : error ? (
           <div className="flex items-center justify-center py-8 text-red-600">
             <AlertCircle className="w-5 h-5 mr-2" />
-            <span className="text-sm">Fehler beim Laden: {error}</span>
+            <span className="text-sm">{t('common.loadError')}: {error}</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -723,13 +687,14 @@ function SystemTab() {
 // ---------------------------------------------------------------------------
 
 export default function Einstellungen() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('anwaelte');
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900">Einstellungen</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t('einstellungen.title')}</h1>
       </div>
 
       {/* Tab Navigation */}
@@ -750,7 +715,7 @@ export default function Einstellungen() {
                 )}
               >
                 <Icon className="w-4 h-4" />
-                {tab.label}
+                {t(tab.labelKey)}
               </button>
             );
           })}

@@ -10,7 +10,8 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
+import { de, enGB } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 
 import Badge from '../components/Badge';
 import { useApi, apiPost, apiPut } from '../hooks/useApi';
@@ -20,22 +21,26 @@ import { useApi, apiPost, apiPut } from '../hooks/useApi';
 // ---------------------------------------------------------------------------
 
 const TABS = [
-  { key: 'verlauf', label: 'E-Mail Verlauf', icon: Mail },
-  { key: 'regeln', label: 'Benachrichtigungsregeln', icon: Bell },
-  { key: 'senden', label: 'E-Mail senden', icon: Send },
+  { key: 'verlauf', labelKey: 'email.tabs.verlauf', icon: Mail },
+  { key: 'regeln', labelKey: 'email.tabs.regeln', icon: Bell },
+  { key: 'senden', labelKey: 'email.tabs.senden', icon: Send },
 ];
 
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
 
-function formatDatum(dateStr) {
-  if (!dateStr) return '---';
-  try {
-    return format(new Date(dateStr), 'dd.MM.yyyy HH:mm', { locale: de });
-  } catch {
-    return dateStr;
-  }
+function useFormatDatum() {
+  const { i18n } = useTranslation();
+  const locale = i18n.language?.startsWith('en') ? enGB : de;
+  return (dateStr) => {
+    if (!dateStr) return '---';
+    try {
+      return format(new Date(dateStr), 'dd.MM.yyyy HH:mm', { locale });
+    } catch {
+      return dateStr;
+    }
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -43,6 +48,8 @@ function formatDatum(dateStr) {
 // ---------------------------------------------------------------------------
 
 function EmailVerlauf() {
+  const { t } = useTranslation();
+  const formatDatum = useFormatDatum();
   const [verfahrenFilter, setVerfahrenFilter] = useState('');
 
   const buildUrl = useCallback(() => {
@@ -69,7 +76,7 @@ function EmailVerlauf() {
             onChange={(e) => setVerfahrenFilter(e.target.value)}
             className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors min-w-[220px]"
           >
-            <option value="">Alle Verfahren</option>
+            <option value="">{t('verfahren.allVerfahren')}</option>
             {verfahrenList.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.az_intern} - {v.mandant_name}
@@ -84,45 +91,35 @@ function EmailVerlauf() {
         <div className="flex items-center justify-center py-16">
           <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
           <span className="ml-2 text-sm text-gray-500">
-            E-Mails werden geladen...
+            {t('email.loading')}
           </span>
         </div>
       ) : error ? (
         <div className="flex items-center justify-center py-16 text-red-600">
           <AlertCircle className="w-5 h-5 mr-2" />
-          <span className="text-sm">Fehler beim Laden: {error}</span>
+          <span className="text-sm">{t('common.loadError')}: {error}</span>
           <button
             onClick={refetch}
             className="ml-3 text-sm underline hover:no-underline"
           >
-            Erneut versuchen
+            {t('common.retry')}
           </button>
         </div>
       ) : list.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
           <Mail className="w-10 h-10 mb-2" />
-          <p className="text-sm">Keine E-Mails gefunden</p>
+          <p className="text-sm">{t('email.emptyState')}</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200">
-                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                  Datum
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                  Empfaenger
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                  Betreff
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                  Typ
-                </th>
-                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">
-                  Status
-                </th>
+                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.datum')}</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.empfaenger')}</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.betreff')}</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.typ')}</th>
+                <th className="text-left px-4 py-3 font-medium text-gray-500 text-xs uppercase tracking-wide">{t('email.table.status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -142,7 +139,7 @@ function EmailVerlauf() {
                   </td>
                   <td className="px-4 py-3">
                     <Badge variant={log.typ?.toLowerCase() || 'default'}>
-                      {log.typ || 'Standard'}
+                      {log.typ || t('email.standard')}
                     </Badge>
                   </td>
                   <td className="px-4 py-3">
@@ -172,6 +169,7 @@ function EmailVerlauf() {
 // ---------------------------------------------------------------------------
 
 function Benachrichtigungsregeln() {
+  const { t } = useTranslation();
   const { data: regeln, loading, error, refetch } = useApi('/api/email/regeln');
   const [toggling, setToggling] = useState(null);
 
@@ -194,7 +192,7 @@ function Benachrichtigungsregeln() {
       <div className="bg-white rounded-xl border border-gray-200 flex items-center justify-center py-16">
         <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
         <span className="ml-2 text-sm text-gray-500">
-          Regeln werden geladen...
+          {t('email.loadingRules')}
         </span>
       </div>
     );
@@ -204,12 +202,12 @@ function Benachrichtigungsregeln() {
     return (
       <div className="bg-white rounded-xl border border-gray-200 flex items-center justify-center py-16 text-red-600">
         <AlertCircle className="w-5 h-5 mr-2" />
-        <span className="text-sm">Fehler beim Laden: {error}</span>
+        <span className="text-sm">{t('common.loadError')}: {error}</span>
         <button
           onClick={refetch}
           className="ml-3 text-sm underline hover:no-underline"
         >
-          Erneut versuchen
+          {t('common.retry')}
         </button>
       </div>
     );
@@ -219,7 +217,7 @@ function Benachrichtigungsregeln() {
     return (
       <div className="bg-white rounded-xl border border-gray-200 flex flex-col items-center justify-center py-16 text-gray-400">
         <Bell className="w-10 h-10 mb-2" />
-        <p className="text-sm">Keine Benachrichtigungsregeln vorhanden</p>
+        <p className="text-sm">{t('email.emptyRules')}</p>
       </div>
     );
   }
@@ -238,12 +236,12 @@ function Benachrichtigungsregeln() {
                   {regel.name}
                 </h4>
                 <Badge variant={regel.typ?.toLowerCase() || 'default'}>
-                  {regel.typ || 'Standard'}
+                  {regel.typ || t('email.standard')}
                 </Badge>
               </div>
               <div className="flex items-center gap-4 text-xs text-gray-500">
-                <span>Empfaenger: {regel.empfaenger || '---'}</span>
-                {regel.uhrzeit && <span>Uhrzeit: {regel.uhrzeit}</span>}
+                <span>{t('email.table.empfaenger')}: {regel.empfaenger || '---'}</span>
+                {regel.uhrzeit && <span>{t('email.fields.uhrzeit')} {regel.uhrzeit}</span>}
               </div>
             </div>
           </div>
@@ -275,6 +273,7 @@ function Benachrichtigungsregeln() {
 // ---------------------------------------------------------------------------
 
 function EmailSenden() {
+  const { t } = useTranslation();
   const { data: verfahren } = useApi('/api/verfahren');
   const verfahrenList = Array.isArray(verfahren) ? verfahren : [];
 
@@ -304,12 +303,12 @@ function EmailSenden() {
         nachricht: form.nachricht,
         verfahren_id: form.verfahren_id || undefined,
       });
-      setResult({ type: 'success', message: 'E-Mail wurde erfolgreich gesendet.' });
+      setResult({ type: 'success', message: t('email.sendSuccess') });
       setForm({ empfaenger: '', betreff: '', verfahren_id: '', nachricht: '' });
     } catch (err) {
       setResult({
         type: 'error',
-        message: `Fehler beim Senden: ${err.message}`,
+        message: `${t('email.sendError')}: ${err.message}`,
       });
     } finally {
       setSending(false);
@@ -322,14 +321,14 @@ function EmailSenden() {
         {/* Empfaenger */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Empfaenger *
+            {t('email.fields.empfaenger')} *
           </label>
           <input
             type="email"
             required
             value={form.empfaenger}
             onChange={(e) => updateField('empfaenger', e.target.value)}
-            placeholder="empfaenger@beispiel.de"
+            placeholder={t('email.fields.empfaengerPlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           />
         </div>
@@ -337,14 +336,14 @@ function EmailSenden() {
         {/* Betreff */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Betreff *
+            {t('email.fields.betreff')} *
           </label>
           <input
             type="text"
             required
             value={form.betreff}
             onChange={(e) => updateField('betreff', e.target.value)}
-            placeholder="Betreff der E-Mail"
+            placeholder={t('email.fields.betreffPlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           />
         </div>
@@ -352,14 +351,14 @@ function EmailSenden() {
         {/* Verfahren (optional) */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Verfahren (optional)
+            {t('email.fields.verfahren')}
           </label>
           <select
             value={form.verfahren_id}
             onChange={(e) => updateField('verfahren_id', e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors"
           >
-            <option value="">Kein Verfahren zuordnen</option>
+            <option value="">{t('email.fields.noVerfahren')}</option>
             {verfahrenList.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.az_intern} - {v.mandant_name}
@@ -371,13 +370,13 @@ function EmailSenden() {
         {/* Nachricht */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            Nachricht
+            {t('email.fields.nachricht')}
           </label>
           <textarea
             rows={6}
             value={form.nachricht}
             onChange={(e) => updateField('nachricht', e.target.value)}
-            placeholder="Ihre Nachricht..."
+            placeholder={t('email.fields.nachrichtPlaceholder')}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#185FA5]/30 focus:border-[#185FA5] transition-colors resize-none"
           />
         </div>
@@ -417,7 +416,7 @@ function EmailSenden() {
           ) : (
             <Send className="w-4 h-4" />
           )}
-          {sending ? 'Wird gesendet...' : 'Senden'}
+          {sending ? t('common.sending') : t('common.send')}
         </button>
       </form>
     </div>
@@ -429,13 +428,14 @@ function EmailSenden() {
 // ---------------------------------------------------------------------------
 
 export default function EmailCenter() {
+  const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState('verlauf');
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900">E-Mail Center</h1>
+        <h1 className="text-xl font-bold text-gray-900">{t('email.title')}</h1>
       </div>
 
       {/* Tab Navigation */}
@@ -456,7 +456,7 @@ export default function EmailCenter() {
                 )}
               >
                 <Icon className="w-4 h-4" />
-                {tab.label}
+                {t(tab.labelKey)}
               </button>
             );
           })}

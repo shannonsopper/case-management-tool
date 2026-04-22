@@ -1,4 +1,5 @@
 import clsx from 'clsx';
+import { useTranslation } from 'react-i18next';
 
 const VARIANTS = {
   // Status
@@ -30,24 +31,47 @@ const VARIANTS = {
   default: 'bg-gray-100 text-gray-600 border border-gray-200',
 };
 
-const LABELS = {
-  instanz1: '1. Instanz',
-  instanz2: '2. Instanz',
-  nzb: 'NZB',
-  zvollstreckung: 'Vollstreckung',
-  vorgerichtlich: 'Vorgerichtlich',
-  mahnverfahren: 'Mahnverfahren',
-  revision: 'Revision',
-  beschwerde: 'Beschwerde',
-  insolvenz: 'Insolvenz',
-  in_bearbeitung: 'In Bearbeitung',
-  warten_gericht: 'Warten',
-  zur_pruefung: 'Prüfung',
+// Translation lookup: variant -> i18n key
+const TRANSLATION_KEYS = {
+  // Status
+  laufend: 'status.laufend',
+  erledigt: 'status.erledigt',
+  ruhend: 'status.ruhend',
+  ausgesetzt: 'status.ausgesetzt',
+  offen: 'status.offen',
+  in_bearbeitung: 'status.in_bearbeitung',
+  warten_gericht: 'status.warten_gericht',
+  zur_pruefung: 'status.zur_pruefung',
+  // Priorität
+  niedrig: 'priority.niedrig',
+  normal: 'priority.normal',
+  hoch: 'priority.hoch',
+  kritisch: 'priority.kritisch',
+  // Instanz
+  vorgerichtlich: 'instanz.vorgerichtlich',
+  mahnverfahren: 'instanz.mahnverfahren',
+  instanz1: 'instanz.instanz1',
+  instanz2: 'instanz.instanz2',
+  revision: 'instanz.revision',
+  nzb: 'instanz.nzb',
+  beschwerde: 'instanz.beschwerde',
+  zvollstreckung: 'instanz.zvollstreckung',
+  insolvenz: 'instanz.insolvenz',
+  // Ergebnis
+  gewonnen: 'ergebnis.gewonnen',
+  verloren: 'ergebnis.verloren',
+  vergleich: 'ergebnis.vergleich',
+  ruecknahme: 'ergebnis.ruecknahme',
 };
 
 export default function Badge({ variant, children, className }) {
+  const { t } = useTranslation();
   const classes = VARIANTS[variant] || VARIANTS.default;
-  const label = children || LABELS[variant] || variant;
+  let label = children;
+  if (!label && variant) {
+    const key = TRANSLATION_KEYS[variant];
+    label = key ? t(key) : variant;
+  }
   return (
     <span className={clsx('inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap', classes, className)}>
       {label}
